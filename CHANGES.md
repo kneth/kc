@@ -135,3 +135,9 @@ current C compilers, and an automated test suite has been added.
   parameters and a dynamical variable. The `djacobian` procedure
   assigned the wrong variables, with a division by zero in models
   without constraints.
+* The code generators counted the dynamical variables as the number
+  of species minus the number of constraints. A duplicated constraint,
+  or one on a species in no reaction, made that count too low and
+  overflowed a buffer. They now count the species that no constraint
+  fixes. The parser already rejects such models, so the generated code
+  is unchanged.

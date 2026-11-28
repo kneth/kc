@@ -37,7 +37,7 @@ void KnCont(FILE *pcode, FILE *hcode) {
 
   timer=time(&timer);
   NumbOfParams=NumOfParameter();
-  NumbOfDynVars=NoOfSpec()-NumOfConstraint()+NumOfDynVar();
+  NumbOfDynVars=NumOfDynSpec()+NumOfDynVar();
   if ((NumbOfParams==0) || (NumbOfParams>2)) {
     fprintf(stderr, "KNCont: Wrong number of parameters - should be either 1 or 2.\n");
     return;
@@ -46,7 +46,7 @@ void KnCont(FILE *pcode, FILE *hcode) {
   name=StringAlloc();
   rename=StringAlloc();
 
-  InitCodeGenVar(NoOfSpec()+NumOfDynVar()-NumOfConstraint(),
+  InitCodeGenVar(NumbOfDynVars,
 		 NumOfConstraint(), NoOfReact());
   GenerateRateExpr();
   GenerateJacobi();
@@ -110,7 +110,7 @@ void KnCont(FILE *pcode, FILE *hcode) {
     } /* for i */
     for(i=1; i<=NumOfDynVar(); i++) {
       GetDynVarNo(i, name);
-      fprintf(pcode, "%s:=xx_[%d];\n", name, i+NoOfSpec()-NumOfConstraint());
+      fprintf(pcode, "%s:=xx_[%d];\n", name, i+NumOfDynSpec());
     } /* for i */
     need_dd_jac=0;
 
@@ -173,7 +173,7 @@ void KnCont(FILE *pcode, FILE *hcode) {
   } /* for i */
   for(i=1; i<=NumOfDynVar(); i++) {
     GetDynVarNo(i, name);
-    fprintf(pcode, "%s:=xx_[%d];\n", name, i+NoOfSpec()-NumOfConstraint());
+    fprintf(pcode, "%s:=xx_[%d];\n", name, i+NumOfDynSpec());
   } /* for i */
     /*
     for(i=0; i<NumbOfDynVars; i++) {
@@ -229,7 +229,7 @@ void KnCont(FILE *pcode, FILE *hcode) {
   } /* for i*/
   for(i=1; i<=NumOfDynVar(); i++) {
     GetDynVarNo(i, name);
-    fprintf(pcode, "%s:=xx_[%d];\n", name, i+NoOfSpec()-NumOfConstraint());
+    fprintf(pcode, "%s:=xx_[%d];\n", name, i+NumOfDynSpec());
   } /* for i */
   for(i=1; i<=NoOfSpec(); i++) {
     GetSpecNo(i, name, &charge);
@@ -283,7 +283,7 @@ void KnCont(FILE *pcode, FILE *hcode) {
  /* for(i=1; i<=NumOfDynVar(); i++) {
     GetDynVarNo(i, name);
     fprintf(pcode, "species[%d]:='%s';\n",
-	    i+NoOfSpec()-NumOfConstraint()-IsNotAutoSystem()-1, name);
+	    i+NumOfDynSpec()-IsNotAutoSystem()-1, name);
   }*/ /* for i */
 
   /* maaske foelgende godt nok */
@@ -310,7 +310,7 @@ void KnCont(FILE *pcode, FILE *hcode) {
   } /* for i */
   for(i=1; i<=NumOfDynVar(); i++) {
     GetDynVarNo(i, name);
-    fprintf(pcode, "xx[%d]:=%e;\n", i+NoOfSpec()-NumOfConstraint(),
+    fprintf(pcode, "xx[%d]:=%e;\n", i+NumOfDynSpec(),
 	    GetInitValue(name));
   } /* for i */
 
@@ -347,7 +347,7 @@ void KnCont(FILE *pcode, FILE *hcode) {
     } /* for i */
     for(i=1; i<=NumOfDynVar(); i++) {
       GetDynVarNo(i, name);
-      fprintf(pcode, "%s:=xx_[%d];\n", name, i+NoOfSpec()-NumOfConstraint());
+      fprintf(pcode, "%s:=xx_[%d];\n", name, i+NumOfDynSpec());
     } /* for i */
 
     GetParamNo(1, name, &charge, &form);
@@ -541,7 +541,7 @@ void KnCont(FILE *pcode, FILE *hcode) {
     } /* for i */
     for(i=1; i<=NumOfDynVar(); i++) {
       GetDynVarNo(i, name);
-      fprintf(pcode, "%s:=xx_[%d];\n", name, i+NoOfSpec()-NumOfConstraint());
+      fprintf(pcode, "%s:=xx_[%d];\n", name, i+NumOfDynSpec());
     } /* for i */
 
     fprintf(pcode, "IF tp_ THEN BEGIN\n");

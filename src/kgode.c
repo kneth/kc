@@ -30,13 +30,15 @@ void KGode(FILE* ccode, FILE *hcode) {
   double  charge, temp;
   char    *name, *rename, *strtmp;
   time_t  timer;
-  int     i, j, constraint, dyn;
+  int     i, j, constraint, dyn, n_spec, n_eq;
 
   name=StringAlloc();
   rename=StringAlloc();
   strtmp=StringAlloc();
+  n_spec=NumOfDynSpec();
+  n_eq=n_spec+NumOfDynVar();
 
-  InitCodeGenVar(NoOfSpec()+NumOfDynVar()-NumOfConstraint(),
+  InitCodeGenVar(n_eq,
 		   NumOfConstraint(),NoOfReact());
 
   timer=time(&timer);
@@ -55,7 +57,7 @@ void KGode(FILE* ccode, FILE *hcode) {
   fprintf(ccode, "#include \"model.h\"\n");
   fprintf(ccode, "#include <math.h>\n");
   fprintf(ccode, "#include <string.h>\n");
-  i=NoOfSpec()+NumOfDynVar()-NumOfConstraint(); 
+  i=n_eq; 
   fprintf(hcode, "#define equa %d\n", i);
   temp=GetConstant("mode");
   if (GetError()==NotFound) 
@@ -110,10 +112,10 @@ void KGode(FILE* ccode, FILE *hcode) {
   } /* for i*/
   for(i=1; i<=NumOfDynVar(); i++) {
     GetDynVarNo(i, name);
-    fprintf(ccode, "%s=S_[%d];\n", name, i+NoOfSpec()-NumOfConstraint()-1);
+    fprintf(ccode, "%s=S_[%d];\n", name, i+n_spec-1);
   } /* for i */
   dyn=0;
-  for(i=1; i<=(NoOfSpec()+NumOfDynVar()-NumOfConstraint()); i++) {
+  for(i=1; i<=n_eq; i++) {
     fprintf(ccode, "v_[%d]=(", i-1);
     expr_print(v[i-1], 3, ccode);
     fprintf(ccode, ");\n");
@@ -148,10 +150,10 @@ void KGode(FILE* ccode, FILE *hcode) {
   } /* for i*/
   for(i=1; i<=NumOfDynVar(); i++) {
     GetDynVarNo(i, name);
-    fprintf(ccode, "%s=S_[%d];\n", name, i+NoOfSpec()-NumOfConstraint()-1);
+    fprintf(ccode, "%s=S_[%d];\n", name, i+n_spec-1);
   } /* for i */
-  for(i=0; i<NoOfSpec()+NumOfDynVar()-NumOfConstraint(); i++)
-    for(j=0; j<NoOfSpec()+NumOfDynVar()-NumOfConstraint(); j++) {
+  for(i=0; i<n_eq; i++)
+    for(j=0; j<n_eq; j++) {
       temp=expr_eval(jacobi[i][j]);
       if (expr_get_error()==EXPR_NO_EVAL) {
 	fprintf(ccode, "jacobi_matx[%d][%d]=", i, j);
@@ -187,16 +189,16 @@ void KGode(FILE* ccode, FILE *hcode) {
   for(i=1; i<=NumOfDynVar(); i++) {
     GetDynVarNo(i, name);
     temp=GetInitValue(name);
-    fprintf(ccode, "x_[%d]=%e;\n", i+NoOfSpec()-NumOfConstraint()-1, temp);
+    fprintf(ccode, "x_[%d]=%e;\n", i+n_spec-1, temp);
     if (NumOfPrint()!=0) {           /* print option used */
       if (IsSpecInPrnList(name, 0.0, 1)==0)
 	fprintf(ccode, "do_print[%d]=1;\n", 
-		i+NoOfSpec()-NumOfConstraint()-1);
+		i+n_spec-1);
       else
 	fprintf(ccode, "do_print[%d]=0;\n", 
-		i+NoOfSpec()-NumOfConstraint()-1);
+		i+n_spec-1);
     } else
-      fprintf(ccode, "do_print[%d]=1;\n", i+NoOfSpec()-NumOfConstraint()-1);
+      fprintf(ccode, "do_print[%d]=1;\n", i+n_spec-1);
   } /* for i */
 
   GetAndPrintConst("epsmin", "epsmin_", 1, 0.0, ccode, 3);
@@ -229,7 +231,7 @@ void KGode(FILE* ccode, FILE *hcode) {
   for(i=1; i<=NumOfDynVar(); i++) {
     GetDynVarNo(i, name);
     fprintf(ccode, "(void) strcpy(species[%d], \"%s\");\n", 
-	    i+NoOfSpec()-NumOfConstraint()-1, name);
+	    i+n_spec-1, name);
   } /* for i */
   if (IsNonAutoSystem()==1)
     fprintf(ccode, "x_[equa-1]=stime_;\n");
@@ -264,8 +266,8 @@ void KGode(FILE* ccode, FILE *hcode) {
   } /* switch temp */
 
   /* constant elements of the jacobi */
-  for(i=0; i<NoOfSpec()+NumOfDynVar()-NumOfConstraint(); i++)
-    for(j=0; j<NoOfSpec()+NumOfDynVar()-NumOfConstraint(); j++) {
+  for(i=0; i<n_eq; i++)
+    for(j=0; j<n_eq; j++) {
       temp=expr_eval(jacobi[i][j]);
       if (expr_get_error()==EXPR_OK) 
 	fprintf(ccode, "jacobi_matx[%d][%d]=%e;\n", i, j, temp);
