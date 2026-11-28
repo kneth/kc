@@ -37,9 +37,11 @@ void Waves(FILE* code_h, FILE* code_c, FILE* code_ini) {
   double  charge, temp;
   char    name[STRING_LENGTH], rename[STRING_LENGTH];
   time_t  timer;
-  int     i, j, constraint, dyn;
+  int     i, j, constraint, dyn, n_spec, n_eq;
 
   timer=time(&timer);
+  n_spec=NumOfDynSpec();
+  n_eq=n_spec+NumOfDynVar();
 
   fprintf(code_h, "/* %s*/\n\n", ctime(&timer));
   fprintf(code_c, "/* %s*/\n\n", ctime(&timer));
@@ -50,7 +52,7 @@ void Waves(FILE* code_h, FILE* code_c, FILE* code_ini) {
   fprintf(code_h, "#define m_grids %d\n", (int)GetConstant("mgrid"));
   if (GetError()==NotFound)
     fprintf(stderr, "ERROR: The constant mgrid is not defined!\n");
-  i=NoOfSpec()+NumOfDynVar()-NumOfConstraint(); /* abuse of i */
+  i=n_eq; /* abuse of i */
   fprintf(code_h, "#define equa %d\n\n", i);
   fprintf(code_h, "extern void init_diff_const(void);\n");
   fprintf(code_h, "double D[equa];\n");
@@ -71,7 +73,7 @@ void Waves(FILE* code_h, FILE* code_c, FILE* code_ini) {
   } /* for i */
   fprintf(code_c, "} /* init_diff_const */\n\n");
   fprintf(code_h, "extern double reac(double*, int);\n");
-  InitCodeGenVar(NoOfSpec()+NumOfDynVar()-NumOfConstraint(),
+  InitCodeGenVar(n_eq,
 		 NumOfConstraint(),NoOfReact());
   GenerateRateExpr();
   GenerateJacobi();
@@ -97,7 +99,7 @@ void Waves(FILE* code_h, FILE* code_c, FILE* code_ini) {
   }; /* for i*/
   for(i=1; i<=NumOfDynVar(); i++) {
     GetDynVarNo(i, name);
-    fprintf(code_c, "  %s=S[%d];\n", name, i+NoOfSpec()-NumOfConstraint());
+    fprintf(code_c, "  %s=S[%d];\n", name, i+n_spec);
   }; /* for i */
   for(i=1; i<=NoOfSpec(); i++) {
     GetSpecNo(i, name, &charge);
@@ -111,7 +113,7 @@ void Waves(FILE* code_h, FILE* code_c, FILE* code_ini) {
   }; /* for i */
   dyn=0;
   fprintf(code_c, "  switch (l) {\n");
-  for(i=1; i<=(NoOfSpec()+NumOfDynVar()-NumOfConstraint()); i++) {
+  for(i=1; i<=n_eq; i++) {
     fprintf(code_c, "  case %d: return (", i-1);
     expr_print(v[i-1], 3, code_c);
     fprintf(code_c, ");\nbreak;\n");
@@ -161,7 +163,7 @@ void Waves(FILE* code_h, FILE* code_c, FILE* code_ini) {
   }; /* for i */
 
   dyn=0;
-  for(i=1; i<=(NoOfSpec()+NumOfDynVar()-NumOfConstraint()); i++) {
+  for(i=1; i<=n_eq; i++) {
     fprintf(code_c, "  F[%d] = ", i-1);
     expr_print(v[i-1], 3, code_c);
     fprintf(code_c, ";\n");
@@ -205,8 +207,8 @@ void Waves(FILE* code_h, FILE* code_c, FILE* code_ini) {
       fprintf(code_c, ";\n");
     }; /* if */
   }; /* for i */
-  for(i=0; i<NoOfSpec()+NumOfDynVar()-NumOfConstraint(); i++)
-    for(j=0; j<NoOfSpec()+NumOfDynVar()-NumOfConstraint(); j++) {
+  for(i=0; i<n_eq; i++)
+    for(j=0; j<n_eq; j++) {
       fprintf(code_c, "Jac[%d][%d]=tk*(", i+1, j+1);
       expr_print(jacobi[i][j], 3, code_c);
       fprintf(code_c, ")");
@@ -253,7 +255,7 @@ void Waves(FILE* code_h, FILE* code_c, FILE* code_ini) {
     }; /* if */
   }; /* for i */
   fprintf(code_c, "switch (l) {\n");
-  for(i=1; i<=NoOfSpec()-NumOfConstraint()+NumOfDynVar(); i++) {
+  for(i=1; i<=n_eq; i++) {
     fprintf(code_c, "case %d:\n", i);
     fprintf(code_c, "return (tk*(");
     expr_print(v[i-1], 3, code_c);
@@ -298,8 +300,8 @@ void Waves(FILE* code_h, FILE* code_c, FILE* code_ini) {
       fprintf(code_c, ";\n");
     }; /* if */
   }; /* for i */
-  for(i=0; i<NoOfSpec()+NumOfDynVar()-NumOfConstraint(); i++)
-    for(j=0; j<NoOfSpec()+NumOfDynVar()-NumOfConstraint(); j++) {
+  for(i=0; i<n_eq; i++)
+    for(j=0; j<n_eq; j++) {
       fprintf(code_c, "Jac[%d][%d]=", i, j);
       expr_print(jacobi[i][j], 3, code_c);
       fprintf(code_c, ";\n");

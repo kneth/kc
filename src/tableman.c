@@ -593,6 +593,21 @@ int NoOfSpec(void) {
   return count;
 } /* NoOfSpec */
 
+/* The number of species that are dynamical variables: those that no
+   constraint fixes. */
+int NumOfDynSpec(void) {
+
+  int i, count;
+
+  count=0;
+  for(i=0;i<sym_last;i++) {
+    if ((symtable[i].tag==spec) &&
+        (IsSpecInConstraint(symtable[i].d.s.name, symtable[i].d.s.charge)==0))
+      count++;
+  } /* for */
+  return count;
+} /* NumOfDynSpec */
+
 int GetFirstSpecA(int no, char *name, double *charge, 
 		  double *coeff, int side) {
 

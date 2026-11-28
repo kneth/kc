@@ -166,6 +166,7 @@ extern void         AddReactionKind(int, Direc);
 extern int          GetReactNo(int);
 extern void         RenameSpec(char *, char *, double);
 extern int          NoOfSpec(void);
+extern int          NumOfDynSpec(void);
 extern int          GetFirstSpecA(int, char *, double *, double *, int);
 extern int          GetNextSpecA(char *, double *, double *, int);
 extern int          IsSpecInReact(int, char *, double, double *);

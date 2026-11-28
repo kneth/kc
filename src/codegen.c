@@ -91,7 +91,7 @@ void GenerateRateExpr(void) {
   expr_t *v_store, *r;
   int    i, j, react_no, finished, constraint, dyn;
 
-  v_store=(expr_t *)calloc(NoOfSpec()-NumOfConstraint()+NumOfDynVar(), sizeof(expr_t));
+  v_store=(expr_t *)calloc(NumOfDynSpec()+NumOfDynVar(), sizeof(expr_t));
   r=(expr_t *)calloc((ExprSize+SymSize), sizeof(expr_t));
   name=StringAlloc();
   rename=StringAlloc();
@@ -226,9 +226,9 @@ void GenerateRateExpr(void) {
     } /* if */
   } /* for i */
   for(i=1; i<=NumOfDynVar(); i++) {
-    v_store[i+NoOfSpec()-NumOfConstraint()-1]=GetExprNo(i, name);
+    v_store[i+NumOfDynSpec()-1]=GetExprNo(i, name);
   } /* for i */
-  for(i=0; i<(NoOfSpec()-NumOfConstraint()+NumOfDynVar()); i++)
+  for(i=0; i<(NumOfDynSpec()+NumOfDynVar()); i++)
     v[i]=v_store[i];
 
   free(v_store);
@@ -242,11 +242,12 @@ void GenerateJacobi(void) {
 
   double charge;
   char   *name, *rename, *strtmp;
-  int    i, j, dyn, dyn2;
+  int    i, j, dyn, dyn2, n_spec;
 
   name=StringAlloc();
   rename=StringAlloc();
   strtmp=StringAlloc();
+  n_spec=NumOfDynSpec();
 
   dyn=0;
   for(i=1; i<=NoOfSpec(); i++) {
@@ -265,7 +266,7 @@ void GenerateJacobi(void) {
       } /* for j */
       for(j=1; j<=NumOfDynVar(); j++) {
 	GetDynVarNo(j, name);
-	jacobi[dyn-1][j-1+NoOfSpec()-NumOfConstraint()]=expr_derive(v[dyn-1], name);
+	jacobi[dyn-1][j-1+n_spec]=expr_derive(v[dyn-1], name);
       } /* for j */
     } /* if */
   } /* for i */
@@ -276,12 +277,12 @@ void GenerateJacobi(void) {
       RenameSpec(rename, name, charge);
       if (IsSpecInConstraint(name, charge)==0) {
 	dyn++;
-	jacobi[i+NoOfSpec()-NumOfConstraint()-1][dyn-1]=expr_derive(v[i+NoOfSpec()-NumOfConstraint()-1], rename);
+	jacobi[i+n_spec-1][dyn-1]=expr_derive(v[i+n_spec-1], rename);
       } /* if */
     } /* for j */
     for(j=1; j<=NumOfDynVar(); j++) {
       GetDynVarNo(j, name);
-      jacobi[i+NoOfSpec()-NumOfConstraint()-1][j+NoOfSpec()-NumOfConstraint()-1]=expr_derive(v[i+NoOfSpec()-NumOfConstraint()-1], name);
+      jacobi[i+n_spec-1][j+n_spec-1]=expr_derive(v[i+n_spec-1], name);
     } /* for j */
   } /* for i */
 
@@ -302,7 +303,7 @@ void GenerateHessian(void) {
   name=StringAlloc();
   rename=StringAlloc();
 
-  NumbOfDynVars=NoOfSpec()+NumOfDynVar()-NumOfConstraint();
+  NumbOfDynVars=NumOfDynSpec()+NumOfDynVar();
   for(i=0; i<NumbOfDynVars; i++)
     for(j=0; j<NumbOfDynVars; j++) {
       dyn=0;
@@ -349,7 +350,7 @@ void EvalJacobian(double *x, double **jac) {
           } /* for l  */
           for(l=1; l<=NumOfDynVar(); l++) {
             GetDynVarNo(l, name);
-            tmp=expr_subst_var(tmp, name, x[l+NoOfSpec()-NumOfConstraint()-1]);
+            tmp=expr_subst_var(tmp, name, x[l+NumOfDynSpec()-1]);
           } /* for l */
           jac[dyn-1][dyn2-1]=expr_eval(tmp);
           if (expr_get_error()==EXPR_NO_EVAL)
@@ -377,7 +378,7 @@ void GenerateKeldian(void) {
   name=StringAlloc();
   rename=StringAlloc();
 
-  NumbOfDynVars=NoOfSpec()+NumOfDynVar()-NumOfConstraint();
+  NumbOfDynVars=NumOfDynSpec()+NumOfDynVar();
   for(i=0; i<NumbOfDynVars; i++)
     for(j=0; j<NumbOfDynVars; j++)
       for(k=0; k<NumbOfDynVars; k++) {
@@ -424,7 +425,7 @@ void GenerateDiffReac(void) {
     } /* for j */
     for(j=0; j<NumOfDynVar(); j++) {
     /*
-      NumInd=j+NoOfSpec()-NumOfConstraint();
+      NumInd=j+NumOfDynSpec();
       GetDynVarNo(j, name);
       rfwds[i][NumInd]=expr_derive(rfw[i], name);
       rrvds[i][NumInd]=expr_derive(rrv[i], name);

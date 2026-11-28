@@ -36,7 +36,7 @@ void ConIS(FILE *fcode) {
 
   timer=time(&timer);
   NumbOfParams=NumOfParameter();
-  NumbOfDynVars=NoOfSpec()-NumOfConstraint()+NumOfDynVar();
+  NumbOfDynVars=NumOfDynSpec()+NumOfDynVar();
   if ((NumbOfParams<2) || (NumbOfParams>40)) {
     fprintf(stderr, "Continuation program aborted: Wrong number of parameters - should be between 2 and 40.\n");
     return;
@@ -45,7 +45,7 @@ void ConIS(FILE *fcode) {
   name=StringAlloc();
   rename=StringAlloc();
   
-  InitCodeGenVar(NoOfSpec()+NumOfDynVar()-NumOfConstraint(),
+  InitCodeGenVar(NumbOfDynVars,
 		 NumOfConstraint(), NoOfReact());
   GenerateRateExpr();
   GenerateJacobi();
@@ -113,7 +113,7 @@ void ConIS(FILE *fcode) {
   for(i=1; i<=NumOfDynVar(); i++) {
     GetDynVarNo(i, name);
     fprintf(fcode, "      %s = xvar(%d)\n", name, 
-	    i+NoOfSpec()-NumOfConstraint());
+	    i+NumOfDynSpec());
   } /* for i */
   fprintf(fcode, "\n");
   for(i=1; i<=NoOfSpec(); i++) {

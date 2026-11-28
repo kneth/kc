@@ -45,7 +45,7 @@ void Mixed(void) {
   name=StringAlloc();
   rename=StringAlloc();
 
-  num_of_spec=NoOfSpec()+NumOfDynVar()-NumOfConstraint(); 
+  num_of_spec=NumOfDynSpec()+NumOfDynVar(); 
   num_of_reac= NoOfReact();
   jac_num= MatrixAlloc(num_of_spec);
   QP= MatrixAlloc(num_of_spec);
