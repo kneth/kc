@@ -56,6 +56,9 @@ current C compilers, and an automated test suite has been added.
   (`reduce1`).
 * New test models cover syntax errors (`err-syntax`) and the
   consistency checks (`err-checks`).
+* A small unit-test framework (`test/unit/unit.h`) tests single C
+  modules directly. Each `test/unit/<module>_test.c` is registered with
+  `kc_unit_test` and runs as the test `unit.<module>`.
 
 ### Changed results
 

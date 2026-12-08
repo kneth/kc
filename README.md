@@ -196,6 +196,35 @@ cmake --build build-sanitize
 ctest --test-dir build-sanitize -j8
 ```
 
+### Unit tests
+
+Single C modules are tested directly with unit tests in `test/unit/`, using
+the small framework in `test/unit/unit.h`. To test a module, write
+`test/unit/<module>_test.c`:
+
+```c
+#include "unit.h"
+
+TEST(adds_numbers) {
+  CHECK_INT(1 + 1, 2);
+  CHECK_DBL(0.1 + 0.2, 0.3, 1e-15);
+}
+
+UNIT_MAIN(adds_numbers)
+```
+
+and register it in `CMakeLists.txt` with the sources it tests:
+
+```cmake
+kc_unit_test(<module> src/<module>.c)
+```
+
+It runs as the test `unit.<module>`; `ctest --test-dir build -R '^unit\.'`
+runs only the unit tests. `CHECK`, `CHECK_INT`, `CHECK_DBL` (absolute
+tolerance) and `CHECK_STR` report a failure with file, line and the value
+found, and the test goes on. A test executable runs all its cases, or only
+those named on its command line.
+
 ## Legal issues
 
 The program is copyrighted in the sense of GNU General Public License
