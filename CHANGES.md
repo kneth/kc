@@ -40,6 +40,9 @@ current C compilers, and an automated test suite has been added.
   `EXPR_NO_EVAL` and `EXPR_NO_EXPR`. The generated code is unchanged.
 * The CMake option `KC_SANITIZE` builds kc with AddressSanitizer and
   UndefinedBehaviorSanitizer.
+* A small generic growable array (`src/array.h`) is available for
+  tables whose size is not known in advance. `ARRAY(T)` declares one,
+  `array_add` appends a zeroed element and `array_free` releases it.
 
 ### Tests
 
