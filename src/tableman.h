@@ -11,8 +11,8 @@
 
   See kc.tex for details.
 
-  This file contains the definition of constants, types and functions need
-  by the (symbol) Table manager.
+  This file declares the interface of the (symbol) Table manager; its
+  tables and their types are private to tableman.c.
 
   Last updated: 2 January 1996 by KG
 ***************************************************************************/
@@ -21,7 +21,6 @@
 #define _TABLEMAN_
 
 #include "config.h"
-#include <float.h>
 #include "symbmath.h" 
 
 typedef enum {NoError, TooManyPrn, TooManyConst, TooManySpec, SpecAlready, 

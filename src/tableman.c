@@ -14,6 +14,7 @@
 
 #include "config.h"
 
+#include <float.h>
 #include <string.h>
 #include <stdlib.h>
 #include <math.h>
@@ -127,7 +128,7 @@ static int            con_last;
 static DynEntry       dyntable[DynSize];     /* dynamical variables */
 static int            dyn_last;
 static TableErrors    error;
-static int            search_i, search_j, search_no;   /* search vars */
+static int            search_i, search_j;   /* search vars */
 static ExprEntry      exprtable[ExprSize];   /* expression table */
 static int            expr_last;
 static ParamEntry     paramtable[MaxParameter];
@@ -730,7 +731,6 @@ int GetFirstSpecA(int no, char *name, double *charge,
   } /* while */
   search_i=i-1;
   search_j=j;
-  search_no=no;
   return finished;
 } /* GetFirstSpecA */ 
 
