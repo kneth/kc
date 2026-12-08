@@ -14,31 +14,130 @@
 
 #include "config.h"
 
+#include <float.h>
 #include <string.h>
 #include <stdlib.h>
 #include <math.h>
 #include "tableman.h"
 
-SymEntry       symtable[SymSize];     /* symbol table */
-int            sym_last;
-ReactEntry     reacttable[ReactSize]; /* stoichimetric matrix */
-int            react_last;
-int            current;               /* pointer current reaction */
-ConstrainEntry contable[ConstrainSize]; /* constrain table */
-int            con_last;
-DynEntry       dyntable[DynSize];     /* dynamical variables */
-int            dyn_last;
-TableErrors    error;
-int            search_i, search_j, search_no;   /* search vars */
-ExprEntry      exprtable[ExprSize];   /* expression table */
-int            expr_last;
-ParamEntry     paramtable[MaxParameter];
-int            param_last;
-PrnEntry       prntable[MaxPrint];
-int            prn_last;
-StrEntry       strtable[StrConstSize];
-int            str_last;
-int            autonom_system; /* 0 if autonomous ODEs, 1 otherwise */
+#define SymSize       250
+#define MaxSpec       150 
+#define ReactSize     150
+#define ConstrainSize  50 
+#define DynSize        50
+#define ExprSize       50
+#define Conc0Default  0.0
+#define MaxSpecConst   10
+#define MaxParameter   25 
+#define MaxPrint       25
+#define StrConstSize   25
+#define MaxDynVarConst 10
+
+typedef struct SpecK {
+  int     used; /* 1=yes, 0=no */ 
+  char    name[STRING_LENGTH];
+  double  value;
+} SpecK;
+
+typedef struct  Spec {
+  char       name[STRING_LENGTH];  /* name of species */
+  double     charge;          /* charge */
+  double     conc0;           /* conc. at t=0 */
+  int        is_param;        /* used as parameter */
+  SpecK      speck[MaxSpecConst];
+} Spec;
+
+typedef struct KKonst {
+   char      name[STRING_LENGTH];  /* name of constant */
+   double    value;           /* value */
+} KKonst;
+
+typedef enum {spec, konst} SymtabTag;
+
+typedef union {
+  KKonst   k;
+  Spec    s;
+}  Data;
+
+typedef struct SymEntry {
+  SymtabTag  tag;   
+  Data       d;
+} SymEntry;
+
+typedef struct SpecCoeff {
+  char    name[STRING_LENGTH];
+  double  charge;
+  int     in_use;       /* 1=in use; 0=not in use */
+  double  pow_const[2]; /* index=0 <=> reactant, index=1 <=> product */ 
+  double  coeff[2];     /* do. */
+} SpecCoeff;
+
+typedef struct ReactEntry {
+  int        react_no;
+  SpecCoeff  species[MaxSpec]; 
+  Direc      react_tag;
+  int        sel1, sel2; /* selx=1 <=> const, selx=2 <=> rate expr */
+  expr_t     t1, t2;
+} ReactEntry; /* reaction matrix */
+
+typedef struct ConstrainEntry {
+  char   name[STRING_LENGTH];
+  double charge;
+  expr_t expr;
+} ConstrainEntry;
+
+typedef struct DynEntry {
+  char name[STRING_LENGTH];
+  SpecK konst[MaxDynVarConst];
+} DynEntry;
+  
+typedef struct ExprEntry {
+  char        name[STRING_LENGTH]; 
+  expr_t      expr;
+  double      init_value;
+} ExprEntry;
+
+typedef struct ParamEntry {
+  int in_use;         /* 0=no, 1=parameter, 2=concentration */
+  char name[STRING_LENGTH];
+  double charge; 
+  double init_value;  /* initial value */
+  double delta;       /* increment */
+  double low, high, pref; /* other parameters */
+  int    direct;      /* direction for cont. */
+} ParamEntry;
+
+typedef struct PrnEntry {
+  int tag;            /* 1=name, 2=concentration */
+  char name[STRING_LENGTH];
+  double charge;
+} PrnEntry;
+
+typedef struct StrEntry {
+  char name[STRING_LENGTH];
+  char value[STRING_LENGTH];
+} StrEntry;
+
+static SymEntry       symtable[SymSize];     /* symbol table */
+static int            sym_last;
+static ReactEntry     reacttable[ReactSize]; /* stoichimetric matrix */
+static int            react_last;
+static int            current;               /* pointer current reaction */
+static ConstrainEntry contable[ConstrainSize]; /* constrain table */
+static int            con_last;
+static DynEntry       dyntable[DynSize];     /* dynamical variables */
+static int            dyn_last;
+static TableErrors    error;
+static int            search_i, search_j;   /* search vars */
+static ExprEntry      exprtable[ExprSize];   /* expression table */
+static int            expr_last;
+static ParamEntry     paramtable[MaxParameter];
+static int            param_last;
+static PrnEntry       prntable[MaxPrint];
+static int            prn_last;
+static StrEntry       strtable[StrConstSize];
+static int            str_last;
+static int            autonom_system; /* 0 if autonomous ODEs, 1 otherwise */
 
 void SetupTableMan(void) {
 
@@ -632,7 +731,6 @@ int GetFirstSpecA(int no, char *name, double *charge,
   } /* while */
   search_i=i-1;
   search_j=j;
-  search_no=no;
   return finished;
 } /* GetFirstSpecA */ 
 

@@ -11,8 +11,8 @@
 
   See kc.tex for details.
 
-  This file contains the definition of constants, types and functions need
-  by the (symbol) Table manager.
+  This file declares the interface of the (symbol) Table manager; its
+  tables and their types are private to tableman.c.
 
   Last updated: 2 January 1996 by KG
 ***************************************************************************/
@@ -21,136 +21,14 @@
 #define _TABLEMAN_
 
 #include "config.h"
-#include <float.h>
 #include "symbmath.h" 
-
-#define SymSize       250
-#define MaxSpec       150 
-#define ReactSize     150
-#define ConstrainSize  50 
-#define DynSize        50
-#define ExprSize       50
-#define Conc0Default  0.0
-#define MaxSpecConst   10
-#define MaxParameter   25 
-#define MaxPrint       25
-#define StrConstSize   25
-#define MaxDynVarConst 10
 
 typedef enum {NoError, TooManyPrn, TooManyConst, TooManySpec, SpecAlready, 
 		KonstAlready, NonSpec, TooManyReact, WrongDirect, ReactAlready,
 		NotFound, TooManyConstrain, TooManyDynVar, TooManyExpr, 
 		ExprAlready, TooManyParam, ParamAlready} TableErrors;
 
-typedef struct SpecK {
-  int     used; /* 1=yes, 0=no */ 
-  char    name[STRING_LENGTH];
-  double  value;
-} SpecK;
-
-typedef struct  Spec {
-  char       name[STRING_LENGTH];  /* name of species */
-  double     charge;          /* charge */
-  double     conc0;           /* conc. at t=0 */
-  int        is_param;        /* used as parameter */
-  SpecK      speck[MaxSpecConst];
-} Spec;
-
-
-typedef struct KKonst {
-   char      name[STRING_LENGTH];  /* name of constant */
-   double    value;           /* value */
-} KKonst;
-
-
-typedef enum {spec, konst} SymtabTag;
-
-typedef union {
-  KKonst   k;
-  Spec    s;
-}  Data;
-
-typedef struct SymEntry {
-  SymtabTag  tag;   
-  Data       d;
-} SymEntry;
-
 typedef enum {uni, bi, equi} Direc;
-
-typedef struct SpecCoeff {
-  char    name[STRING_LENGTH];
-  double  charge;
-  int     in_use;       /* 1=in use; 0=not in use */
-  double  pow_const[2]; /* index=0 <=> reactant, index=1 <=> product */ 
-  double  coeff[2];     /* do. */
-} SpecCoeff;
-
-typedef struct ReactEntry {
-  int        react_no;
-  SpecCoeff  species[MaxSpec]; 
-  Direc      react_tag;
-  int        sel1, sel2; /* selx=1 <=> const, selx=2 <=> rate expr */
-  expr_t     t1, t2;
-} ReactEntry; /* reaction matrix */
-
-typedef struct ConstrainEntry {
-  char   name[STRING_LENGTH];
-  double charge;
-  expr_t expr;
-} ConstrainEntry;
-
-typedef struct DynEntry {
-  char name[STRING_LENGTH];
-  SpecK konst[MaxDynVarConst];
-} DynEntry;
-  
-typedef struct ExprEntry {
-  char        name[STRING_LENGTH]; 
-  expr_t      expr;
-  double      init_value;
-} ExprEntry;
-
-typedef struct ParamEntry {
-  int in_use;         /* 0=no, 1=parameter, 2=concentration */
-  char name[STRING_LENGTH];
-  double charge; 
-  double init_value;  /* initial value */
-  double delta;       /* increment */
-  double low, high, pref; /* other parameters */
-  int    direct;      /* direction for cont. */
-} ParamEntry;
-
-typedef struct PrnEntry {
-  int tag;            /* 1=name, 2=concentration */
-  char name[STRING_LENGTH];
-  double charge;
-} PrnEntry;
-
-typedef struct StrEntry {
-  char name[STRING_LENGTH];
-  char value[STRING_LENGTH];
-} StrEntry;
-
-extern SymEntry       symtable[SymSize];     /* symbol table */
-extern int            sym_last;
-extern ReactEntry     reacttable[ReactSize]; /* stoichimetric matrix */
-extern int            react_last;
-extern int            current;               /* pointer current reaction */
-extern ConstrainEntry contable[ConstrainSize]; /* constrain table */
-extern int            con_last;
-extern DynEntry       dyntable[DynSize];     /* dynamical variables */
-extern int            dyn_last;
-extern TableErrors    error;                
-extern int            search_i, search_j, search_no;   /* search vars */
-extern ExprEntry      exprtable[ExprSize];   /* expression table */
-extern int            expr_last;
-extern ParamEntry     paramtable[MaxParameter];
-extern int            param_last;
-extern PrnEntry       prntable[MaxPrint];
-extern int            prn_last;
-extern StrEntry       strtable[StrConstSize];
-extern int            str_last;
-extern int            autonom_system; /* 0 if autonomous ODEs, 1 otherwise */
 
 extern void         SetupTableMan(void);
 extern TableErrors  GetError(void);

@@ -92,7 +92,7 @@ void GenerateRateExpr(void) {
   int    i, j, react_no, finished, constraint, dyn;
 
   v_store=(expr_t *)calloc(NumOfDynSpec()+NumOfDynVar(), sizeof(expr_t));
-  r=(expr_t *)calloc((ExprSize+SymSize), sizeof(expr_t));
+  r=(expr_t *)calloc(NoOfReact(), sizeof(expr_t));
   name=StringAlloc();
   rename=StringAlloc();
 
