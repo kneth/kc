@@ -43,6 +43,9 @@ current C compilers, and an automated test suite has been added.
 * A small generic growable array (`src/array.h`) is available for
   tables whose size is not known in advance. `ARRAY(T)` declares one,
   `array_add` appends a zeroed element and `array_free` releases it.
+* The table manager's tables, their counters and their entry types are
+  private to `tableman.c`. Other files use them only through the
+  functions in `tableman.h`. The generated code is unchanged.
 
 ### Tests
 
