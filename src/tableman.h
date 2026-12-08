@@ -131,27 +131,6 @@ typedef struct StrEntry {
   char value[STRING_LENGTH];
 } StrEntry;
 
-extern SymEntry       symtable[SymSize];     /* symbol table */
-extern int            sym_last;
-extern ReactEntry     reacttable[ReactSize]; /* stoichimetric matrix */
-extern int            react_last;
-extern int            current;               /* pointer current reaction */
-extern ConstrainEntry contable[ConstrainSize]; /* constrain table */
-extern int            con_last;
-extern DynEntry       dyntable[DynSize];     /* dynamical variables */
-extern int            dyn_last;
-extern TableErrors    error;                
-extern int            search_i, search_j, search_no;   /* search vars */
-extern ExprEntry      exprtable[ExprSize];   /* expression table */
-extern int            expr_last;
-extern ParamEntry     paramtable[MaxParameter];
-extern int            param_last;
-extern PrnEntry       prntable[MaxPrint];
-extern int            prn_last;
-extern StrEntry       strtable[StrConstSize];
-extern int            str_last;
-extern int            autonom_system; /* 0 if autonomous ODEs, 1 otherwise */
-
 extern void         SetupTableMan(void);
 extern TableErrors  GetError(void);
 extern void         NewSpecie(char *, double);

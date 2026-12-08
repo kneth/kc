@@ -19,26 +19,26 @@
 #include <math.h>
 #include "tableman.h"
 
-SymEntry       symtable[SymSize];     /* symbol table */
-int            sym_last;
-ReactEntry     reacttable[ReactSize]; /* stoichimetric matrix */
-int            react_last;
-int            current;               /* pointer current reaction */
-ConstrainEntry contable[ConstrainSize]; /* constrain table */
-int            con_last;
-DynEntry       dyntable[DynSize];     /* dynamical variables */
-int            dyn_last;
-TableErrors    error;
-int            search_i, search_j, search_no;   /* search vars */
-ExprEntry      exprtable[ExprSize];   /* expression table */
-int            expr_last;
-ParamEntry     paramtable[MaxParameter];
-int            param_last;
-PrnEntry       prntable[MaxPrint];
-int            prn_last;
-StrEntry       strtable[StrConstSize];
-int            str_last;
-int            autonom_system; /* 0 if autonomous ODEs, 1 otherwise */
+static SymEntry       symtable[SymSize];     /* symbol table */
+static int            sym_last;
+static ReactEntry     reacttable[ReactSize]; /* stoichimetric matrix */
+static int            react_last;
+static int            current;               /* pointer current reaction */
+static ConstrainEntry contable[ConstrainSize]; /* constrain table */
+static int            con_last;
+static DynEntry       dyntable[DynSize];     /* dynamical variables */
+static int            dyn_last;
+static TableErrors    error;
+static int            search_i, search_j, search_no;   /* search vars */
+static ExprEntry      exprtable[ExprSize];   /* expression table */
+static int            expr_last;
+static ParamEntry     paramtable[MaxParameter];
+static int            param_last;
+static PrnEntry       prntable[MaxPrint];
+static int            prn_last;
+static StrEntry       strtable[StrConstSize];
+static int            str_last;
+static int            autonom_system; /* 0 if autonomous ODEs, 1 otherwise */
 
 void SetupTableMan(void) {
 
