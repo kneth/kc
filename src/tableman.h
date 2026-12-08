@@ -24,9 +24,6 @@
 #include <float.h>
 #include "symbmath.h" 
 
-#define SymSize       250
-#define ExprSize       50
-
 typedef enum {NoError, TooManyPrn, TooManyConst, TooManySpec, SpecAlready, 
 		KonstAlready, NonSpec, TooManyReact, WrongDirect, ReactAlready,
 		NotFound, TooManyConstrain, TooManyDynVar, TooManyExpr, 

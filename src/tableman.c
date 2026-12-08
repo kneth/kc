@@ -19,10 +19,12 @@
 #include <math.h>
 #include "tableman.h"
 
+#define SymSize       250
 #define MaxSpec       150 
 #define ReactSize     150
 #define ConstrainSize  50 
 #define DynSize        50
+#define ExprSize       50
 #define Conc0Default  0.0
 #define MaxSpecConst   10
 #define MaxParameter   25 
