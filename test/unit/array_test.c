@@ -1,3 +1,7 @@
+#include <limits.h>
+#include <stdint.h>
+#include <sys/wait.h>
+#include <unistd.h>
 #include "unit.h"
 #include "../../src/array.h"
 
@@ -32,4 +36,33 @@ TEST(new_slots_are_zero) {
   CHECK_INT(a.cap, 0);
 }
 
-UNIT_MAIN(grows_and_keeps_contents, new_slots_are_zero)
+/* Calls array_grow in a child process; true if it exits with status 1 after
+   printing "kc: out of memory" on stderr. */
+static int grow_exits_out_of_memory(int need, size_t size) {
+  int fd[2];
+  char out[64] = "";
+  ssize_t len = 0, n;
+  int status;
+
+  if (pipe(fd) != 0) return 0;
+  fflush(stdout);
+  pid_t pid = fork();
+  if (pid == 0) {
+    int cap = 0;
+    dup2(fd[1], STDERR_FILENO);
+    array_grow(NULL, &cap, need, size);
+    _exit(0);
+  }
+  close(fd[1]);
+  while ((n = read(fd[0], out + len, sizeof out - 1 - len)) > 0) len += n;
+  close(fd[0]);
+  return pid > 0 && waitpid(pid, &status, 0) == pid && WIFEXITED(status)
+         && WEXITSTATUS(status) == 1 && strcmp(out, "kc: out of memory\n") == 0;
+}
+
+TEST(overflow_exits) {
+  CHECK(grow_exits_out_of_memory(INT_MAX, 1));          /* capacity overflows int */
+  CHECK(grow_exits_out_of_memory(8, SIZE_MAX / 8 + 1)); /* 8 * size wraps to 0 */
+}
+
+UNIT_MAIN(grows_and_keeps_contents, new_slots_are_zero, overflow_exits)
