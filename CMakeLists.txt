@@ -87,3 +87,18 @@ foreach(model IN LISTS models)
     set_tests_properties(${name}.m${mode} PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 120)
   endforeach()
 endforeach()
+
+# Unit tests: kc_unit_test(<module> <sources...>) builds test/unit/<module>_test.c
+# with the sources under test and registers it as the test unit.<module>.
+function(kc_unit_test module)
+  add_executable(${module}_test test/unit/${module}_test.c ${ARGN})
+  if(KC_SANITIZE)
+    target_compile_options(${module}_test PRIVATE ${sanitize})
+    target_link_options(${module}_test PRIVATE ${sanitize})
+  endif()
+  add_test(NAME unit.${module} COMMAND ${module}_test)
+endfunction()
+
+kc_unit_test(unit)
+kc_unit_test(unit_fail)
+set_tests_properties(unit.unit_fail PROPERTIES WILL_FAIL TRUE)
