@@ -591,7 +591,29 @@ static void expr_print_xtra(expr_t t, int mode, FILE *output) {
 	fprintf(output, "TAN(");
 	len+=4;
 	break;
-      default:
+      case Sinh:
+	fprintf(output, "SINH(");
+	len+=5;
+	break;
+      case Cosh:
+	fprintf(output, "COSH(");
+	len+=5;
+	break;
+      case Tanh:
+	fprintf(output, "TANH(");
+	len+=5;
+	break;
+      case Asin:
+	fprintf(output, "ASIN(");
+	len+=5;
+	break;
+      case Acos:
+	fprintf(output, "ACOS(");
+	len+=5;
+	break;
+      case Atan:
+	fprintf(output, "ATAN(");
+	len+=5;
 	break;
       } /* switch */
       LineBreak(output, mode);
