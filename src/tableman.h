@@ -29,6 +29,7 @@ typedef enum {NoError, SpecAlready, KonstAlready, NonSpec, WrongDirect,
 typedef enum {uni, bi, equi} Direc;
 
 extern void         SetupTableMan(void);
+extern void         TeardownTableMan(void);
 extern TableErrors  GetError(void);
 extern void         NewSpecie(char *, double);
 extern void         NewConstant(char *, double);
