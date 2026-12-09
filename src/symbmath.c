@@ -242,6 +242,13 @@ static expr_t OpR(expr_op_t op, expr_t l, expr_t r) {
 } /* OpR */
 
 
+/* Can f^t be printed as f*f*...*f? True if t is a whole number >= 1. */
+static int IsRepeatable(expr_t t) {
+
+  return (t->tag==Konst) && (t->data.value>=1.0)
+    && (t->data.value==floor(t->data.value));
+} /* IsRepeatable */
+
 static void LineBreak(FILE *out, int mode) {
 
   if ((len>=60)) {
@@ -669,28 +676,14 @@ static void expr_print_xtra(expr_t t, int mode, FILE *output) {
 	expr_print_xtra(t->data.oper.right, mode, output);
 	break;
       case Pow: 
-	if (t->data.oper.right->tag==Konst) {
-	  if (ceil(t->data.oper.right->data.value)==floor(t->data.oper.right->data.value)) {
+	if (IsRepeatable(t->data.oper.right)) {
+	  expr_print_xtra(t->data.oper.left, mode, output);
+	  for(i=1; i<((int)(t->data.oper.right->data.value)); i++) {
+	    fprintf(output, "*");
 	    expr_print_xtra(t->data.oper.left, mode, output);
-	    for(i=1; i<((int)(t->data.oper.right->data.value)); i++) {
-	      fprintf(output, "*");
-	      expr_print_xtra(t->data.oper.left, mode, output);
-	      len++;
-	      LineBreak(output, mode);
-	    }
-	  } else {
-	    fprintf(output, "EXP("); /* Pascal has no power operator!! */ 
-	    len+=4;
+	    len++;
 	    LineBreak(output, mode);
-	    expr_print_xtra(t->data.oper.right, mode, output);
-	    fprintf(output, "*LOG(");
-	    len+=5;
-	    LineBreak(output, mode);
-	    expr_print_xtra(t->data.oper.left, mode, output);
-	    fprintf(output, "))");
-	    len+=2;
-	    LineBreak(output, mode);
-	  } /* if ... else ... */
+	  }
 	} else {
 	  fprintf(output, "EXP("); /* Pascal has no power operator!! */ 
 	  len+=4;
@@ -851,28 +844,14 @@ static void expr_print_xtra(expr_t t, int mode, FILE *output) {
 	expr_print_xtra(t->data.oper.right, mode, output);
 	break;
       case Pow:
-	if (t->data.oper.right->tag==Konst) {
-	  if (ceil(t->data.oper.right->data.value)==floor(t->data.oper.right->data.value)) {
-	    expr_print_xtra(t->data.oper.left, mode, output);
-	    for(i=1; i<((int)(ceil(t->data.oper.right->data.value))); i++) {
-	      fprintf(output, "*");
-	      len++;
-	      LineBreak(output, mode);
-	      expr_print_xtra(t->data.oper.left, mode, output);
-	    } /* for i */
-	  } else {
-	    fprintf(output, "pow(");
-	    len+=4;
-	    LineBreak(output, mode);
-	    expr_print_xtra(t->data.oper.left, mode, output);
-	    fprintf(output, ",");
+	if (IsRepeatable(t->data.oper.right)) {
+	  expr_print_xtra(t->data.oper.left, mode, output);
+	  for(i=1; i<((int)(t->data.oper.right->data.value)); i++) {
+	    fprintf(output, "*");
 	    len++;
 	    LineBreak(output, mode);
-	    expr_print_xtra(t->data.oper.right, mode, output);
-	    fprintf(output, ")");
-	    len++;
-	    LineBreak(output, mode);
-	  } /* if ... else ... */
+	    expr_print_xtra(t->data.oper.left, mode, output);
+	  } /* for i */
 	} else {
 	  fprintf(output, "pow(");
 	  len+=4;
