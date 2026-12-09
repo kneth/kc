@@ -191,7 +191,8 @@ intended change of the output, rewrite the expected files with
 `KC_UPDATE=1 ctest --test-dir build` and review the diff.
 
 To check kc for memory errors, leaks and undefined behaviour, build it with
-sanitizers (leaks are only detected on Linux):
+sanitizers (leaks are only detected on Linux). The tests count memory that
+only a global still points to at exit as a leak, too:
 
 ```sh
 cmake -B build-sanitize -DKC_SANITIZE=ON
