@@ -38,7 +38,6 @@ typedef struct  Spec {
   char       name[STRING_LENGTH];  /* name of species */
   double     charge;          /* charge */
   double     conc0;           /* conc. at t=0 */
-  int        is_param;        /* used as parameter */
   SpecKArray speck;           /* constants of the species */
 } Spec;
 
@@ -164,7 +163,7 @@ static Spec *FindSpec(char *name, double charge) {
   return NULL;
 } /* FindSpec */
 
-static void AddSpecie(char *name, double charge, int is_param) {
+static void AddSpecie(char *name, double charge) {
 
   SymEntry *e=array_add(symtable);
 
@@ -172,7 +171,6 @@ static void AddSpecie(char *name, double charge, int is_param) {
   (void) strcpy(e->d.s.name, name);
   e->d.s.charge=charge;
   e->d.s.conc0=Conc0Default;
-  e->d.s.is_param=is_param;
 } /* AddSpecie */
 
 void NewSpecie(char *name, double charge) {
@@ -180,7 +178,7 @@ void NewSpecie(char *name, double charge) {
   if (FindSpec(name, charge)!=NULL)
     error=SpecAlready;
   else {
-    AddSpecie(name, charge, 0);
+    AddSpecie(name, charge);
     error=NoError;
   } /* else */
 } /* NewSpecie */
@@ -651,8 +649,7 @@ void GetSpecNo(int count, char *name, double *charge) {
 } /* GetSpecNo */
 
 
-/* The getters below answer for an unknown reaction what an unused
-   entry holds: kind uni, no rate (zero) and rate kind 0. */
+/* An unknown reaction reads as kind uni, rate 0 and rate kind 0. */
 Direc GetReactKind(int react_no) {
 
   ReactEntry *r=FindReact(react_no);
@@ -680,9 +677,7 @@ expr_t GetRateConst(int react_no, Direc direct, int way) {
 
   if (r==NULL)
     return OrZero(NULL);
-  if ((direct==bi) && (way!=1))
-    return OrZero(r->t2);
-  return OrZero(r->t1);
+  return OrZero(((direct==bi) && (way!=1)) ? r->t2 : r->t1);
 } /* GetRateConst */
 
 expr_t GetRateExpr(int react_no, Direc direct, int way) {
@@ -698,9 +693,7 @@ int GetRateKind(int react_no, Direc direct, int way) {
 
   if (r==NULL)
     return 0;
-  if ((direct==bi) && (way!=1))
-    return r->sel2;
-  return r->sel1;
+  return ((direct==bi) && (way!=1)) ? r->sel2 : r->sel1;
 } /* GetRateKind */
 
 double GetConstant(char *name) {
@@ -941,6 +934,7 @@ void NewDeltaConc(char *name, double charge, double delta) {
   } /* while */
 } /* NewDeltaConc */
 
+/* Unlike NewParameter, a duplicate is added again, as kc always did. */
 void NewParamConc(char *name, double charge, double init) {
 
   ParamEntry *p=array_add(paramtable);
@@ -950,7 +944,7 @@ void NewParamConc(char *name, double charge, double init) {
   p->init_value=init;
   p->in_use=2;
   if (FindSpec(name, charge)==NULL)
-    AddSpecie(name, charge, 1);
+    AddSpecie(name, charge);
   error=NoError;
 } /* NewParamConc */
 
