@@ -161,3 +161,8 @@ current C compilers, and an automated test suite has been added.
 * Generated C and Pascal code printed a power with a whole exponent
   below 1, such as `x^(-2)`, as just its base. It is now written as
   `pow(x,-2)` in C and `EXP((-2)*LOG(x))` in Pascal.
+* Generated Fortran code could have lines longer than 72 columns, and
+  Fortran ignores everything past column 72, so long expressions with
+  constants lost their ends. Expressions now go on a continuation line
+  before a token that would not fit. Line breaks in the generated C and
+  Pascal code moved too; the code itself is unchanged.

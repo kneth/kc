@@ -20,13 +20,18 @@ static double at(expr_t t, double v) {
   return expr_eval(expr_subst_var(t, "x", v));
 }
 
-/* t as expr_print writes it in mode (1 Fortran, 2 Pascal, 3 C). */
-static const char *printed(expr_t t, int mode) {
+/* t as expr_print writes it in mode (1 Fortran, 2 Pascal, 3 C), starting
+   in column start. */
+static const char *printed_at(expr_t t, int mode, int start) {
   static char buf[1024];
   FILE *f = fmemopen(buf, sizeof buf, "w");
-  expr_print(t, mode, f);
+  expr_print(t, mode, start, f);
   fclose(f);
   return buf;
+}
+
+static const char *printed(expr_t t, int mode) {
+  return printed_at(t, mode, 0);
 }
 
 TEST(operators_evaluate) {
@@ -227,28 +232,37 @@ TEST(function_names) {
   expr_free_all();
 }
 
-/* A long Fortran expression goes on continuation lines marked "     &". */
+/* A long Fortran expression goes on continuation lines marked "     &".
+   No line passes column 72, counting the caller's prefix on the first. */
 TEST(fortran_line_break) {
-  expr_t t = expr_var("alpha");
-  for (int i = 0; i < 12; i++)
-    t = expr_add(t, expr_var("alpha"));
+  enum { terms = 8, start = 18 }; /* start: "      gvar(1,1) = " */
+  expr_t t = expr_var("x");
+  char want[1024] = "";
+  for (int i = 0; i < terms; i++) {
+    t = expr_add(t, expr_mul(expr_const(2.0e6), expr_var("x")));
+    strcat(want, "(");
+  }
+  strcat(want, "x");
+  for (int i = 0; i < terms; i++)
+    strcat(want, "+((2.000000e+06)*x))");
 
-  const char *s = printed(t, 1);
   char joined[1024];
   size_t n = 0;
-  int breaks = 0;
-  for (const char *p = s; *p; p++) {
+  int col = start, breaks = 0;
+  for (const char *p = printed_at(t, 1, start); *p; p++) {
     if (strncmp(p, "\n     &", 7) == 0) {
       breaks++;
       p += 6;
+      col = 6;
     } else {
       joined[n++] = *p;
+      col++;
+      CHECK(col <= 72);
     }
   }
   joined[n] = '\0';
-  CHECK_INT(breaks, 1);
-  CHECK_STR(joined, "((((((((((((alpha+alpha)+alpha)+alpha)+alpha)+alpha)"
-                    "+alpha)+alpha)+alpha)+alpha)+alpha)+alpha)+alpha)");
+  CHECK(breaks >= 2);
+  CHECK_STR(joined, want);
   expr_free_all();
 }
 

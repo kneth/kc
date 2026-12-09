@@ -16,13 +16,11 @@ double reac(double* S, int l) {
   S3=S[2];
   S4=S[3];
   switch (l) {
-  case 0: return (((-1.100000e+00*(S1*S2))-(2.300000e+00*(S1*(S3
-*S3)))));
+  case 0: return (((-1.100000e+00*(S1*S2))-(2.300000e+00*(S1*(S3*S3)))));
 break;
   case 1: return ((-1.100000e+00*(S1*S2)));
 break;
-  case 2: return (((1.100000e+00*(S1*S2))-(4.600000e+00*(S1*(S3
-*S3)))));
+  case 2: return (((1.100000e+00*(S1*S2))-(4.600000e+00*(S1*(S3*S3)))));
 break;
   case 3: return ((2.300000e+00*(S1*(S3*S3))));
 break;
@@ -41,11 +39,9 @@ void eval(double S[equa], double F[equa]) {
   S3=S[2];
   if (S[3]<0.0) S[3]=0.0;
   S4=S[3];
-  F[0] = ((-1.100000e+00*(S1*S2))-(2.300000e+00*(S1*(S3
-*S3))));
+  F[0] = ((-1.100000e+00*(S1*S2))-(2.300000e+00*(S1*(S3*S3))));
   F[1] = (-1.100000e+00*(S1*S2));
-  F[2] = ((1.100000e+00*(S1*S2))-(4.600000e+00*(S1*(S3
-*S3))));
+  F[2] = ((1.100000e+00*(S1*S2))-(4.600000e+00*(S1*(S3*S3))));
   F[3] = (2.300000e+00*(S1*(S3*S3)));
 } /* eval */
 void calc_jac(double S[equa], double tk, double R[equa], double Jac[equa+1][equa+1]) 
@@ -90,15 +86,13 @@ double reac_F(double S[equa], double K[equa], double R[equa], double tk, int l) 
   S4=S[3];
 switch (l) {
 case 1:
-return (tk*(((-1.100000e+00*(S1*S2))-(2.300000e+00*(S1*(S3
-*S3)))))-S[0]*(1+4*R[0])+K[0]);
+return (tk*(((-1.100000e+00*(S1*S2))-(2.300000e+00*(S1*(S3*S3)))))-S[0]*(1+4*R[0])+K[0]);
 break;
 case 2:
 return (tk*((-1.100000e+00*(S1*S2)))-S[1]*(1+4*R[1])+K[1]);
 break;
 case 3:
-return (tk*(((1.100000e+00*(S1*S2))-(4.600000e+00*(S1*(S3
-*S3)))))-S[2]*(1+4*R[2])+K[2]);
+return (tk*(((1.100000e+00*(S1*S2))-(4.600000e+00*(S1*(S3*S3)))))-S[2]*(1+4*R[2])+K[2]);
 break;
 case 4:
 return (tk*((2.300000e+00*(S1*(S3*S3))))-S[3]*(1+4*R[3])+K[3]);

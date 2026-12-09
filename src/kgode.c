@@ -116,8 +116,8 @@ void KGode(FILE* ccode, FILE *hcode) {
   } /* for i */
   dyn=0;
   for(i=1; i<=n_eq; i++) {
-    fprintf(ccode, "v_[%d]=(", i-1);
-    expr_print(v[i-1], 3, ccode);
+    expr_print(v[i-1], 3,
+               fprintf(ccode, "v_[%d]=(", i-1), ccode);
     fprintf(ccode, ");\n");
   } /* for i */
   fprintf(ccode, "}\n");
@@ -156,8 +156,8 @@ void KGode(FILE* ccode, FILE *hcode) {
     for(j=0; j<n_eq; j++) {
       temp=expr_eval(jacobi[i][j]);
       if (expr_get_error()==EXPR_NO_EVAL) {
-	fprintf(ccode, "jacobi_matx[%d][%d]=", i, j);
-	expr_print(jacobi[i][j], 3, ccode);
+	expr_print(jacobi[i][j], 3,
+	           fprintf(ccode, "jacobi_matx[%d][%d]=", i, j), ccode);
 	fprintf(ccode, ";\n");
       } /* if */
     } /* for j */
