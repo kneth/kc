@@ -67,6 +67,10 @@ current C compilers, and an automated test suite has been added.
 * A small unit-test framework (`test/unit/unit.h`) tests single C
   modules directly. Each `test/unit/<module>_test.c` is registered with
   `kc_unit_test` and runs as the test `unit.<module>`.
+* Unit tests of the expression trees (`unit.symbmath`) cover
+  construction, evaluation, substitution, derivatives of every operator
+  and function, the reduction rules and printing in all three
+  languages.
 
 ### Changed results
 
@@ -152,3 +156,8 @@ current C compilers, and an automated test suite has been added.
   overflowed a buffer. They now count the species that no constraint
   fixes. The parser already rejects such models, so the generated code
   is unchanged.
+* Generated Fortran code printed no function name for `sinh`, `cosh`,
+  `tanh`, `asin`, `acos` and `atan`, so `atan(x)` came out as `x)`.
+* Generated C and Pascal code printed a power with a whole exponent
+  below 1, such as `x^(-2)`, as just its base. It is now written as
+  `pow(x,-2)` in C and `EXP((-2)*LOG(x))` in Pascal.
