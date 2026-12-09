@@ -191,8 +191,7 @@ intended change of the output, rewrite the expected files with
 `KC_UPDATE=1 ctest --test-dir build` and review the diff.
 
 To check kc for memory errors, leaks and undefined behaviour, build it with
-sanitizers (leaks are only detected on Linux). The tests count memory that
-only a global still points to at exit as a leak, too:
+sanitizers (leaks are only detected on Linux):
 
 ```sh
 cmake -B build-sanitize -DKC_SANITIZE=ON
@@ -200,7 +199,8 @@ cmake --build build-sanitize
 ctest --test-dir build-sanitize -j8
 ```
 
-The tests set `LSAN_OPTIONS` themselves. Rewrite expected files with the
+The tests set `LSAN_OPTIONS` themselves, so memory that only a global still
+points to at exit counts as a leak, too. Rewrite expected files with the
 normal build only: in a sanitizer build, a leak report would end up in them.
 
 ### Unit tests
