@@ -200,6 +200,9 @@ cmake --build build-sanitize
 ctest --test-dir build-sanitize -j8
 ```
 
+The tests set `LSAN_OPTIONS` themselves. Rewrite expected files with the
+normal build only: in a sanitizer build, a leak report would end up in them.
+
 ### Unit tests
 
 Single C modules are tested directly with unit tests in `test/unit/`, using
