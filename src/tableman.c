@@ -135,6 +135,29 @@ void SetupTableMan(void) {
   autonom_system=0;
 }  /* SetupTableMan */
 
+/* Frees the tables and the arrays nested in their entries. The expression
+   trees they point to belong to the expression arena (expr_free_all). */
+void TeardownTableMan(void) {
+
+  int i;
+
+  for (i=0; i<symtable.len; i++)
+    if (symtable.items[i].tag==spec)
+      array_free(symtable.items[i].d.s.speck);
+  for (i=0; i<reacttable.len; i++)
+    array_free(reacttable.items[i].species);
+  for (i=0; i<dyntable.len; i++)
+    array_free(dyntable.items[i].konst);
+  array_free(symtable);
+  array_free(reacttable);
+  array_free(contable);
+  array_free(dyntable);
+  array_free(exprtable);
+  array_free(paramtable);
+  array_free(prntable);
+  array_free(strtable);
+}  /* TeardownTableMan */
+
 TableErrors GetError(void) {
 
   return error;

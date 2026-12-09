@@ -25,6 +25,7 @@
 #include "misc.h"
 #include "parser.h"
 #include "symbmath.h"
+#include "tableman.h"
 
 int    mode;
 
@@ -67,10 +68,11 @@ int main(int argc, char *argv[]) {
       (void) fprintf(stderr, "Warning: Option %c ignored.\n", optopt);
       break;
     } /* switch */
-  if ((j=parse()) != 0) {
+  if ((j=parse()) != 0)
     (void) fprintf(stderr, "%d error%s found, no code generated.\n", j, j==1 ? "" : "s");
-    exit(EXIT_FAILURE);
-  }
-  CodeGenCall(mode);
+  else
+    CodeGenCall(mode);
+  TeardownTableMan();
   expr_free_all();
-} 
+  return j!=0 ? EXIT_FAILURE : EXIT_SUCCESS;
+}
