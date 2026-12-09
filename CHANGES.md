@@ -48,6 +48,7 @@ current C compilers, and an automated test suite has been added.
   functions in `tableman.h`, and `codegen.c` sizes its rate buffer by
   the number of reactions instead of the table capacities. The
   generated code is unchanged.
+* kc frees the table manager's tables before it exits.
 
 ### Tests
 
@@ -56,7 +57,8 @@ current C compilers, and an automated test suite has been added.
   mode 3 simulations. Models that kc must reject are tested too.
 * GitHub Actions runs the suite on Linux (GCC, clang, C23) and macOS
   (clang, GCC 14).
-  One more Linux job runs it with sanitizers.
+  One more Linux job runs it with sanitizers. Its leak check also
+  reports memory that only a global still points to at exit.
 * New test models cover the derivatives of all functions
   (`derivatives1`, `derivatives2`) and second and third derivatives by
   dynamical variables in mode 5 (`hessian`).

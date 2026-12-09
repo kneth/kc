@@ -6,4 +6,3 @@ done. Each item is tracked as a GitHub issue:
 
 * Better documentation, both user's ([#6](https://github.com/kneth/kc/issues/6))
   and programmer's manual ([#7](https://github.com/kneth/kc/issues/7)).
-* Reorganise the table manager ([#8](https://github.com/kneth/kc/issues/8)).
