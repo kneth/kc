@@ -1,0 +1,8 @@
+# LeakSanitizer suppressions for the sanitizer tests (see CMakeLists.txt).
+
+# Owned by libc: the buffers of stdin and stdout, and the time zone data.
+leak:_IO_file_doallocate
+leak:ctime
+
+# The code generator's matrices are never freed (#37).
+leak:InitCodeGenVar

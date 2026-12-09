@@ -86,6 +86,12 @@ foreach(model IN LISTS models)
       COMMAND runner $<TARGET_FILE:kc> ${model} ${mode} ${CMAKE_CURRENT_SOURCE_DIR}/test/expected
       WORKING_DIRECTORY ${test_work})
     set_tests_properties(${name}.m${mode} PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 120)
+    if(KC_SANITIZE)
+      # Memory reachable only from globals counts as a leak too, so a table
+      # that is never freed is reported (on Linux; LSan is unsupported on macOS).
+      set_tests_properties(${name}.m${mode} PROPERTIES ENVIRONMENT
+        LSAN_OPTIONS=use_globals=0:suppressions=${CMAKE_CURRENT_SOURCE_DIR}/test/lsan-suppressions.txt)
+    endif()
   endforeach()
 endforeach()
 
