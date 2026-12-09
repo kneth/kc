@@ -25,6 +25,7 @@ target_include_directories(kcsolvers PUBLIC Solvers)
 target_link_libraries(kcsolvers PUBLIC m)
 
 add_executable(kc
+  src/array.c
   src/codecall.c
   src/codegen.c
   src/conis.c

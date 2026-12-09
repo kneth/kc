@@ -23,10 +23,8 @@
 #include "config.h"
 #include "symbmath.h" 
 
-typedef enum {NoError, TooManyPrn, TooManyConst, TooManySpec, SpecAlready, 
-		KonstAlready, NonSpec, TooManyReact, WrongDirect, ReactAlready,
-		NotFound, TooManyConstrain, TooManyDynVar, TooManyExpr, 
-		ExprAlready, TooManyParam, ParamAlready} TableErrors;
+typedef enum {NoError, SpecAlready, KonstAlready, NonSpec, WrongDirect,
+		ReactAlready, NotFound, ExprAlready, ParamAlready} TableErrors;
 
 typedef enum {uni, bi, equi} Direc;
 
