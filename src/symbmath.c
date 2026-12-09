@@ -14,6 +14,7 @@
 
 #include "config.h"
 #include <limits.h>
+#include <stdarg.h>
 #include <string.h>
 #include <stdio.h>
 #include <math.h>
@@ -21,7 +22,9 @@
 #include "symbmath.h" 
 #include "misc.h"
 
-static int expr_error, len;
+#define LineWidth 72 /* Fortran ignores columns past 72 */
+
+static int expr_error, col;
 
 /****************************************************************************
   Node arena. Nodes are never freed one by one: trees share subtrees, and
@@ -249,23 +252,34 @@ static int IsRepeatable(expr_t t) {
     && (t->data.value==floor(t->data.value));
 } /* IsRepeatable */
 
-static void LineBreak(FILE *out, int mode) {
+/* Writes s, going on to a new line first if s would end past LineWidth.
+   In Fortran (mode 1) the new line is a continuation line. */
+static void put(FILE *out, int mode, const char *s) {
+  int n=(int)strlen(s);
 
-  if ((len>=60)) {
-    fprintf(out, "\n");
-    switch (mode) {
-      case 1: 
-        fprintf(out, "     &");
-        break;
-      case 2:
-        break;
-      case 3:
-        /* nothing */
-        break;
-      } /* switch mode */
-    len=0;
+  if (col+n>LineWidth) {
+    if (mode==1) {
+      fputs("\n     &", out);
+      col=6;
+    } else {
+      fputs("\n", out);
+      col=0;
+    } /* if */
   } /* if */
-} /* LineBreak */
+  fputs(s, out);
+  col+=n;
+} /* put */
+
+/* put for a formatted token, such as a constant. */
+static void putf(FILE *out, int mode, const char *format, ...) {
+  char buf[32];
+  va_list args;
+
+  va_start(args, format);
+  vsnprintf(buf, sizeof buf, format, args);
+  va_end(args);
+  put(out, mode, buf);
+} /* putf */
 
 
 /****************************************************************************
@@ -503,460 +517,220 @@ static void expr_print_xtra(expr_t t, int mode, FILE *output) {
   int i;
 
   switch (mode) {
-  case 1: 
+  case 1:
     switch (t->tag) {
-    case Oper:  
-      fprintf(output, "("); 
-      len++;
-      LineBreak(output, mode);
+    case Oper:
+      put(output, mode, "(");
       expr_print_xtra(t->data.oper.left, mode, output);
       switch (t->data.oper.op) {
-      case Add: 
-	fprintf(output, "+"); 
-	len++; 
-	LineBreak(output, mode); 
-	break;
-      case Sub: 
-	fprintf(output, "-"); 
-	len++; 
-	LineBreak(output, mode); 
-	break;
-      case Div: 
-	fprintf(output, "/"); 
-	len++; 
-	LineBreak(output, mode); 
-	break;
-      case Mul: 
-	fprintf(output, "*"); 
-	len++; 
-	LineBreak(output, mode); 
-	break;
-      case Pow: 
-	fprintf(output, "**"); 
-	len=len+2; 
-	LineBreak(output, mode); 
-	break;
+      case Add: put(output, mode, "+"); break;
+      case Sub: put(output, mode, "-"); break;
+      case Div: put(output, mode, "/"); break;
+      case Mul: put(output, mode, "*"); break;
+      case Pow: put(output, mode, "**"); break;
       }; /* switch */
       expr_print_xtra(t->data.oper.right, mode, output);
-      fprintf(output, ")"); 
-      len++;
-      LineBreak(output, mode);
+      put(output, mode, ")");
       break;
     case Konst:
-      fprintf(output, "(%e)", t->data.value);
-      len+=15;
-      /*
-      if (fmod(t->data.value, 1.0)==0.0) {
-	fprintf(output, "(%d)", (int)t->data.value);
-	len+=4;
-      } else {
-	fprintf(output, "(%e)", t->data.value);
-	len+=15;
-      }*/ /* if */
-      LineBreak(output, mode);
+      putf(output, mode, "(%e)", t->data.value);
       break;
-    case Var:   
-      len=len+strlen(t->data.name); 
-      fprintf(output, "%s", t->data.name); 
-      LineBreak(output, mode);
-      break; 
+    case Var:
+      put(output, mode, t->data.name);
+      break;
     case Func:
       switch (t->data.func.fun) {
-      case Exp:
-	fprintf(output, "EXP(");
-	len+=4;
-	break;
-      case Log:
-	fprintf(output, "LOG10(");
-	len+=6;
-	break;
-      case Ln:
-	fprintf(output, "LOG(");
-	len+=4;
-	break;
-      case Sin:
-	fprintf(output, "SIN(");
-	len+=4;
-	break;
-      case Cos:
-	fprintf(output, "COS(");
-	len+=4;
-	break;
-      case Asinh:
-	fprintf(output, "ASINH(");
-	len+=6;
-	break;
-      case Acosh:
-	fprintf(output, "ACOSH(");
-	len+=6;
-	break;
-      case Atanh:
-	fprintf(output, "ATANH(");
-	len+=6;
-	break;
-      case Tan:
-	fprintf(output, "TAN(");
-	len+=4;
-	break;
-      case Sinh:
-	fprintf(output, "SINH(");
-	len+=5;
-	break;
-      case Cosh:
-	fprintf(output, "COSH(");
-	len+=5;
-	break;
-      case Tanh:
-	fprintf(output, "TANH(");
-	len+=5;
-	break;
-      case Asin:
-	fprintf(output, "ASIN(");
-	len+=5;
-	break;
-      case Acos:
-	fprintf(output, "ACOS(");
-	len+=5;
-	break;
-      case Atan:
-	fprintf(output, "ATAN(");
-	len+=5;
-	break;
+      case Exp:   put(output, mode, "EXP("); break;
+      case Log:   put(output, mode, "LOG10("); break;
+      case Ln:    put(output, mode, "LOG("); break;
+      case Sin:   put(output, mode, "SIN("); break;
+      case Cos:   put(output, mode, "COS("); break;
+      case Asinh: put(output, mode, "ASINH("); break;
+      case Acosh: put(output, mode, "ACOSH("); break;
+      case Atanh: put(output, mode, "ATANH("); break;
+      case Tan:   put(output, mode, "TAN("); break;
+      case Sinh:  put(output, mode, "SINH("); break;
+      case Cosh:  put(output, mode, "COSH("); break;
+      case Tanh:  put(output, mode, "TANH("); break;
+      case Asin:  put(output, mode, "ASIN("); break;
+      case Acos:  put(output, mode, "ACOS("); break;
+      case Atan:  put(output, mode, "ATAN("); break;
       } /* switch */
-      LineBreak(output, mode);
       expr_print_xtra(t->data.func.right, mode, output);
-      fprintf(output, ")");
-      len++;
-      LineBreak(output, mode);
+      put(output, mode, ")");
       break; /* Func */
     case NegSign:
-      fprintf(output, "(-(");
-      len+=2;
-      LineBreak(output, mode);
+      put(output, mode, "(-(");
       expr_print_xtra(t->data.right, mode, output);
-      fprintf(output, "))");
-      len++;
-      LineBreak(output, mode);
+      put(output, mode, "))");
       break; /* NegSign */
     }; /* switch */
     break;
-  case 2: 
+  case 2:
     switch (t->tag) {
-    case Oper:  
-      fprintf(output, "("); 
-      len++;
-      LineBreak(output, mode);
+    case Oper:
+      put(output, mode, "(");
       switch (t->data.oper.op) {
-      case Add: 
+      case Add:
 	expr_print_xtra(t->data.oper.left, mode, output);
-	fprintf(output, "+");
-	len++;
-	LineBreak(output, mode);
-	expr_print_xtra(t->data.oper.right, mode, output);
-	break;
-      case Sub: 
-	expr_print_xtra(t->data.oper.left, mode, output);
-	fprintf(output, "-"); 
-	len++;
-	LineBreak(output, mode);
-	expr_print_xtra(t->data.oper.right, mode, output);
-	break;
-      case Div: 
-	expr_print_xtra(t->data.oper.left, mode, output);
-	fprintf(output, "/"); 
-	len++;
-	LineBreak(output, mode);
-	expr_print_xtra(t->data.oper.right, mode, output);
-	break;
-      case Mul: 
-	expr_print_xtra(t->data.oper.left, mode, output);
-	fprintf(output, "*"); 
-	len++;
-	LineBreak(output, mode);
-	expr_print_xtra(t->data.oper.right, mode, output);
-	break;
-      case Pow: 
-	if (IsRepeatable(t->data.oper.right)) {
-	  expr_print_xtra(t->data.oper.left, mode, output);
-	  for(i=1; i<((int)(t->data.oper.right->data.value)); i++) {
-	    fprintf(output, "*");
-	    expr_print_xtra(t->data.oper.left, mode, output);
-	    len++;
-	    LineBreak(output, mode);
-	  }
-	} else {
-	  fprintf(output, "EXP("); /* Pascal has no power operator!! */ 
-	  len+=4;
-	  LineBreak(output, mode);
-	  expr_print_xtra(t->data.oper.right, mode, output);
-	  fprintf(output, "*LOG(");
-	  len+=5;
-	  LineBreak(output, mode);
-	  expr_print_xtra(t->data.oper.left, mode, output);
-	  fprintf(output, "))");
-	  len+=2;
-	  LineBreak(output, mode);
-	}
-	break;
-      } /* switch */
-      fprintf(output, ")"); 
-      len++;
-      LineBreak(output, mode);
-      break;
-    case Konst:
-      if (fmod(t->data.value, 1.0)==0.0 && fabs(t->data.value)<=INT_MAX) {
-	fprintf(output, "(%d)", (int)t->data.value);
-	len+=5;
-      } else {
-	fprintf(output, "(%e)", t->data.value);
-	len+=15;
-      } /* if */
-      LineBreak(output, mode);
-      break;
-    case Var:    
-      fprintf(output, "%s", t->data.name); 
-      len+=strlen(t->data.name);
-      LineBreak(output, mode);
-      break;
-    case Func:
-      switch (t->data.func.fun) {
-      case Exp:
-        fprintf(output, "exp(");
-        len+=4;
-        break;
-      case Log:
-        fprintf(output, "log10(");
-        len+=6;
-        break;
-      case Ln:
-        fprintf(output, "log(");
-        len+=4;
-        break;
-      case Sin:
-        fprintf(output, "sin(");
-        len+=4;
-        break;
-      case Cos:
-        fprintf(output, "cos(");
-        len+=4;
-        break;
-      case Tan:
-        fprintf(output, "tan(");
-        len+=4;
-        break;
-      case Sinh:
-        fprintf(output, "sinh(");
-        len+=5;
-        break;
-      case Cosh:
-        fprintf(output, "cosh(");
-        len+=5;
-        break;
-      case Tanh:
-        fprintf(output, "tanh(");
-        len+=5;
-        break;
-      case Asin:
-        fprintf(output, "asin(");
-        len+=5;
-        break;
-      case Acos:
-        fprintf(output, "acos(");
-        len+=5;
-        break;
-      case Atan:
-        fprintf(output, "atan(");
-        len+=5;
-        break;
-      case Asinh:
-        fprintf(output, "asinh(");
-        len+=6;
-        break;
-      case Acosh:
-        fprintf(output, "acosh(");
-        len+=6;
-        break;
-      case Atanh:
-        fprintf(output, "atanh(");
-        len+=6;
-        break;
-      } /* switch */
-      LineBreak(output, mode);
-      expr_print_xtra(t->data.func.right, mode, output);
-      fprintf(output, ")");
-      len++;
-      LineBreak(output, mode);
-      break; /* Func */
-    case NegSign:
-      fprintf(output, "(-(");
-      len+=2;
-      LineBreak(output, mode);
-      expr_print_xtra(t->data.right, mode, output);
-      fprintf(output, "))");
-      len++;
-      LineBreak(output, mode);
-      break; /* NegSign */
-    }; /* switch */
-    break; 
-  case 3: /* The C mode */
-    switch (t->tag) {
-    case Var:   
-      fprintf(output, "%s", t->data.name);
-      len+=strlen(t->data.name);
-      LineBreak(output, mode);
-      break;
-    case Konst: 
-      fprintf(output, "%e", t->data.value);
-      len+=15;
-      LineBreak(output, mode);
-      break;
-    case Oper:  
-      fprintf(output, "(");
-      len++;
-      LineBreak(output, mode);
-      switch (t->data.oper.op) {
-      case Div: 
-	expr_print_xtra(t->data.oper.left, mode, output);
-	fprintf(output, "/");
-	len++;
-	LineBreak(output, mode);
-	expr_print_xtra(t->data.oper.right, mode, output);
-	break;
-      case Mul: 
-	expr_print_xtra(t->data.oper.left, mode, output);
-	fprintf(output, "*");
-	len++;
-	LineBreak(output, mode);
-	expr_print_xtra(t->data.oper.right, mode, output);
-	break;
-      case Add: 
-	expr_print_xtra(t->data.oper.left, mode, output);
-	fprintf(output, "+");
-	len++;
-	LineBreak(output, mode);
+	put(output, mode, "+");
 	expr_print_xtra(t->data.oper.right, mode, output);
 	break;
       case Sub:
 	expr_print_xtra(t->data.oper.left, mode, output);
-	fprintf(output, "-");
-	len++;
-	LineBreak(output, mode);
+	put(output, mode, "-");
+	expr_print_xtra(t->data.oper.right, mode, output);
+	break;
+      case Div:
+	expr_print_xtra(t->data.oper.left, mode, output);
+	put(output, mode, "/");
+	expr_print_xtra(t->data.oper.right, mode, output);
+	break;
+      case Mul:
+	expr_print_xtra(t->data.oper.left, mode, output);
+	put(output, mode, "*");
 	expr_print_xtra(t->data.oper.right, mode, output);
 	break;
       case Pow:
 	if (IsRepeatable(t->data.oper.right)) {
 	  expr_print_xtra(t->data.oper.left, mode, output);
 	  for(i=1; i<((int)(t->data.oper.right->data.value)); i++) {
-	    fprintf(output, "*");
-	    len++;
-	    LineBreak(output, mode);
+	    put(output, mode, "*");
+	    expr_print_xtra(t->data.oper.left, mode, output);
+	  }
+	} else {
+	  put(output, mode, "EXP("); /* Pascal has no power operator!! */
+	  expr_print_xtra(t->data.oper.right, mode, output);
+	  put(output, mode, "*LOG(");
+	  expr_print_xtra(t->data.oper.left, mode, output);
+	  put(output, mode, "))");
+	}
+	break;
+      } /* switch */
+      put(output, mode, ")");
+      break;
+    case Konst:
+      if (fmod(t->data.value, 1.0)==0.0 && fabs(t->data.value)<=INT_MAX)
+	putf(output, mode, "(%d)", (int)t->data.value);
+      else
+	putf(output, mode, "(%e)", t->data.value);
+      break;
+    case Var:
+      put(output, mode, t->data.name);
+      break;
+    case Func:
+      switch (t->data.func.fun) {
+      case Exp:   put(output, mode, "exp("); break;
+      case Log:   put(output, mode, "log10("); break;
+      case Ln:    put(output, mode, "log("); break;
+      case Sin:   put(output, mode, "sin("); break;
+      case Cos:   put(output, mode, "cos("); break;
+      case Tan:   put(output, mode, "tan("); break;
+      case Sinh:  put(output, mode, "sinh("); break;
+      case Cosh:  put(output, mode, "cosh("); break;
+      case Tanh:  put(output, mode, "tanh("); break;
+      case Asin:  put(output, mode, "asin("); break;
+      case Acos:  put(output, mode, "acos("); break;
+      case Atan:  put(output, mode, "atan("); break;
+      case Asinh: put(output, mode, "asinh("); break;
+      case Acosh: put(output, mode, "acosh("); break;
+      case Atanh: put(output, mode, "atanh("); break;
+      } /* switch */
+      expr_print_xtra(t->data.func.right, mode, output);
+      put(output, mode, ")");
+      break; /* Func */
+    case NegSign:
+      put(output, mode, "(-(");
+      expr_print_xtra(t->data.right, mode, output);
+      put(output, mode, "))");
+      break; /* NegSign */
+    }; /* switch */
+    break;
+  case 3: /* The C mode */
+    switch (t->tag) {
+    case Var:
+      put(output, mode, t->data.name);
+      break;
+    case Konst:
+      putf(output, mode, "%e", t->data.value);
+      break;
+    case Oper:
+      put(output, mode, "(");
+      switch (t->data.oper.op) {
+      case Div:
+	expr_print_xtra(t->data.oper.left, mode, output);
+	put(output, mode, "/");
+	expr_print_xtra(t->data.oper.right, mode, output);
+	break;
+      case Mul:
+	expr_print_xtra(t->data.oper.left, mode, output);
+	put(output, mode, "*");
+	expr_print_xtra(t->data.oper.right, mode, output);
+	break;
+      case Add:
+	expr_print_xtra(t->data.oper.left, mode, output);
+	put(output, mode, "+");
+	expr_print_xtra(t->data.oper.right, mode, output);
+	break;
+      case Sub:
+	expr_print_xtra(t->data.oper.left, mode, output);
+	put(output, mode, "-");
+	expr_print_xtra(t->data.oper.right, mode, output);
+	break;
+      case Pow:
+	if (IsRepeatable(t->data.oper.right)) {
+	  expr_print_xtra(t->data.oper.left, mode, output);
+	  for(i=1; i<((int)(t->data.oper.right->data.value)); i++) {
+	    put(output, mode, "*");
 	    expr_print_xtra(t->data.oper.left, mode, output);
 	  } /* for i */
 	} else {
-	  fprintf(output, "pow(");
-	  len+=4;
-	  LineBreak(output, mode);
+	  put(output, mode, "pow(");
 	  expr_print_xtra(t->data.oper.left, mode, output);
-	  fprintf(output, ",");
-	  len++;
-	  LineBreak(output, mode);
+	  put(output, mode, ",");
 	  expr_print_xtra(t->data.oper.right, mode, output);
-	  fprintf(output, ")");
-	  len++;
-	  LineBreak(output, mode);
+	  put(output, mode, ")");
 	} /* if ... else ... */
 	break;
       } /* switch oper */
-      fprintf(output, ")");
-      len++;
-      LineBreak(output, mode);
+      put(output, mode, ")");
       break; /* Oper */
     case Func:
       switch (t->data.func.fun) {
-      case Exp:
-	fprintf(output, "exp(");
-	len+=4;
-	break;
-      case Log:
-	fprintf(output, "log10(");
-	len+=6;
-	break;
-      case Ln:
-	fprintf(output, "log(");
-	len+=4;
-	break;
-      case Sin:
-	fprintf(output, "sin(");
-	len+=4;
-	break;
-      case Cos:
-	fprintf(output, "cos(");
-	len+=4;
-	break;
-      case Tan:
-	fprintf(output, "tan(");
-	len+=4;
-	break;
-      case Sinh:
-	fprintf(output, "sinh(");
-	len+=5;
-	break;
-      case Cosh:
-	fprintf(output, "cosh(");
-	len+=5;
-	break;
-      case Tanh:
-	fprintf(output, "tanh(");
-	len+=5;
-	break;
-      case Asin:
-	fprintf(output, "asin(");
-	len+=5;
-	break;
-      case Acos:
-	fprintf(output, "acos(");
-	len+=5;
-	break;
-      case Atan:
-	fprintf(output, "atan(");
-	len+=5;
-	break;
-      case Asinh:
-	fprintf(output, "asinh(");
-	len+=6;
-	break;
-      case Acosh:
-	fprintf(output, "acosh(");
-	len+=6;
-	break;
-      case Atanh:
-	fprintf(output, "atanh(");
-	len+=6;
-	break;
+      case Exp:   put(output, mode, "exp("); break;
+      case Log:   put(output, mode, "log10("); break;
+      case Ln:    put(output, mode, "log("); break;
+      case Sin:   put(output, mode, "sin("); break;
+      case Cos:   put(output, mode, "cos("); break;
+      case Tan:   put(output, mode, "tan("); break;
+      case Sinh:  put(output, mode, "sinh("); break;
+      case Cosh:  put(output, mode, "cosh("); break;
+      case Tanh:  put(output, mode, "tanh("); break;
+      case Asin:  put(output, mode, "asin("); break;
+      case Acos:  put(output, mode, "acos("); break;
+      case Atan:  put(output, mode, "atan("); break;
+      case Asinh: put(output, mode, "asinh("); break;
+      case Acosh: put(output, mode, "acosh("); break;
+      case Atanh: put(output, mode, "atanh("); break;
       } /* switch */
-      LineBreak(output, mode);
       expr_print_xtra(t->data.func.right, mode, output);
-      fprintf(output, ")");
-      len++;
-      LineBreak(output, mode);
+      put(output, mode, ")");
       break; /* Func */
     case NegSign:
-      fprintf(output, "(-(");
-      len+=2;
-      LineBreak(output, mode);
+      put(output, mode, "(-(");
       expr_print_xtra(t->data.right, mode, output);
-      fprintf(output, "))");
-      len++;
-      LineBreak(output, mode);
+      put(output, mode, "))");
       break; /* NegSign */
     }; /* switch tag */
-    break; /* mode 3 */   
+    break; /* mode 3 */
   }; /* switch */
 } /* expr_print_xtra */
 
 
-void expr_print(expr_t t, int mode, FILE *output) {
+/* start is the column the expression starts in: the number of characters
+   the caller has already written on the line. */
+void expr_print(expr_t t, int mode, int start, FILE *output) {
 
-  len=10;
+  col=start;
   expr_print_xtra(t, mode, output);
 } /* expr_print */

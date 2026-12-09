@@ -64,6 +64,6 @@ extern expr_t expr_subst_var(expr_t, const char *, double);
 extern expr_t expr_subst_expr(expr_t, const char *, expr_t);
 extern expr_t expr_derive(expr_t, const char *);
 extern double expr_eval(expr_t);
-extern void   expr_print(expr_t, int, FILE *);
+extern void   expr_print(expr_t, int, int, FILE *);
 extern void   expr_free_all(void);
 #endif

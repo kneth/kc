@@ -14,8 +14,7 @@ double reac(double* S, int l) {
   y2=S[2];
   y3=S[3];
   switch (l) {
-  case 0: return (((-(((5.500000e+01+y3)*y1)))+(6.500000e+01*y2)
-));
+  case 0: return (((-(((5.500000e+01+y3)*y1)))+(6.500000e+01*y2)));
 break;
   case 1: return ((7.850000e-02*(y1-y2)));
 break;
@@ -30,8 +29,7 @@ void eval(double S[equa], double F[equa]) {
   y1=S[0];
   y2=S[1];
   y3=S[2];
-  F[0] = ((-(((5.500000e+01+y3)*y1)))+(6.500000e+01*y2)
-);
+  F[0] = ((-(((5.500000e+01+y3)*y1)))+(6.500000e+01*y2));
   F[1] = (7.850000e-02*(y1-y2));
   F[2] = (1.000000e-01*y1);
 } /* eval */
@@ -62,8 +60,7 @@ double reac_F(double S[equa], double K[equa], double R[equa], double tk, int l) 
   y3=S[2];
 switch (l) {
 case 1:
-return (tk*(((-(((5.500000e+01+y3)*y1)))+(6.500000e+01*y2)
-))-S[0]*(1+4*R[0])+K[0]);
+return (tk*(((-(((5.500000e+01+y3)*y1)))+(6.500000e+01*y2)))-S[0]*(1+4*R[0])+K[0]);
 break;
 case 2:
 return (tk*((7.850000e-02*(y1-y2)))-S[1]*(1+4*R[1])+K[1]);
