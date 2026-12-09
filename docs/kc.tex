@@ -143,22 +143,14 @@ table manager. There are the following possible errors:
 \begin{tabular}{ll}
 \hline
 Error name      & Description              \\ \hline 
-NoError         & no error                 \\ 
-TooManyConst    & constant table full      \\ 
-TooManySpec     & species table full        \\ 
-SpecAlready     & species already defined   \\ 
-KonstAlready    & constant already defined \\ 
-NonSpec         &                          \\ 
-TooManyReact    & reaction table full      \\ 
-WrongDirect     &                          \\ 
-ReactAlready    & reaction already defined \\ 
-NotFound        & a search was unsuccesful \\ 
-TooManyConstrain & constraint table full   \\ 
-TooManyDynVar   & dynamical table full     \\ 
-TooManyExpr     & expression table full    \\ 
-ExpreAlready    & expression already defined \\ 
-TooManyPrn      & print table full         \\
-TooManyParam    & parameter table full     \\
+NoError         & no error                 \\
+SpecAlready     & species already defined   \\
+KonstAlready    & constant already defined \\
+NonSpec         &                          \\
+WrongDirect     &                          \\
+ReactAlready    & reaction already defined \\
+NotFound        & a search was unsuccesful \\
+ExpreAlready    & expression already defined \\
 ParamAlready    & parameter aldreay defined \\
 \hline
 \end{tabular}
@@ -177,10 +169,9 @@ The procedure defines a new species which has the name {\tt name}
 and the charge {\tt charge}. Radicals have the
 charge {\tt MAXFLOAT} which is defined in standard header file {\tt values.h}. 
 
-The possible errors are NoError, TooManySpec and SpecAlready. The last
-will occur, if the species already has been defined. This may mean 
-nothing and can be ignored. The second error is more problematic; I
-do not have any solutions for that.
+The possible errors are NoError and SpecAlready. The latter
+will occur, if the species already has been defined. This may mean
+nothing and can be ignored.
 
 \subsection{NewConstant}
 \begin{verbatim}
@@ -257,9 +248,8 @@ void NewReaction(int react)
 \end{verbatim}
 
 This procedure prepares a new reaction with the number {\tt react}. 
-There are three possible errors.
-NoError will be the code, if the procedure was succesful. If there 
-was no space (reaction table full) the error code is TooManyReact, while if the
+There are two possible errors.
+NoError will be the code, if the procedure was succesful. If the
 reaction already has been defined, the error code is ReactAlready.
 
 \subsection{AddReactionKind}
@@ -291,8 +281,7 @@ There is no setting of error codes in this operation.
 void NewConstaint(char *name, double charge, expr_t expr)
 \end{verbatim}
 
-This procedure prepares a new constraint. The error code is 
-TooManyConstrain if there is no space in the table. All constraints
+This procedure prepares a new constraint. All constraints
 are assumed to be in the form
 
 \begin{verbatim}
@@ -494,8 +483,7 @@ has in the table. No error code is returned.
 void NewDynVar(char *name)
 \end{verbatim}
 
-The operation inserts a new dynamical variable into the table. The
-error code is TooManyDynVar if there is no space for it.
+The operation inserts a new dynamical variable into the table.
 
 \subsection{NumOfDynVar}
 \begin{verbatim}
@@ -520,8 +508,7 @@ void NewExpr(int no, expr_t t)
 \end{verbatim}
 
 This routine inserts a new expression into the expression table. The error
-code is TooManyExpr if there is no room in the table. The error code is
-ExprAlready if the expression is already defined, \ie the number {\tt no}
+code is ExprAlready if the expression is already defined, \ie the number {\tt no}
 is already used.
 
 Expression in this context is a ordinary differentila equation. Each
@@ -742,8 +729,7 @@ name {\tt name}. The initial value of the parameter is given by the
 parameter {\tt init{\_}val}.
 
 The error code is ParamAlready is the parameter has already been
-declared, TooManyParam indicates there is no space for the parameter,
-and NoError indicates that the call was succesful.
+declared, and NoError indicates that the call was succesful.
 
 \subsection{NewDeltaParam}
 \begin{verbatim}
