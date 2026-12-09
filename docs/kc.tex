@@ -915,7 +915,7 @@ EXPR\_NO\_EVAL, otherwise EXPR\_OK. If it was not possible
 
 \subsection{expr\_print}
 \begin{verbatim}
-void expr_print(expr_t t, int mode, FILE *output)
+void expr_print(expr_t t, int mode, int start, FILE *output)
 \end{verbatim}
 
 This routine prints the tree {\tt t} to the file {\tt output}. 
@@ -936,6 +936,11 @@ supported.
 \end{tabular}
 \end{center}
 \vspace{0.2cm}
+
+The parameter {\tt start} is the column the expression starts in, \ie
+the number of characters already written on the line; {\tt fprintf}
+returns it for the text before the expression. Lines are broken
+before they would pass column 72, in Fortran with continuation lines.
 
 \subsection{TreeCpy}
 \begin{verbatim}
