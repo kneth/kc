@@ -5,7 +5,7 @@
 **********************************************/
 #ifndef _MODEL_HEADER_
 #define _MODEL_HEADER_
-#define equa 71
+#define equa 54
 #undef _DO_PERT_
 #undef PRINT_ON_SCREEN
 double x_[equa],x_pert[equa],xscal_[equa];

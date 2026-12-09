@@ -3,7 +3,7 @@
 
 #define n_grids 0
 #define m_grids 0
-#define equa 71
+#define equa 54
 
 extern void init_diff_const(void);
 double D[equa];
