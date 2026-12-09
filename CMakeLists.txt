@@ -79,20 +79,20 @@ file(GLOB models LIST_DIRECTORIES false ${CMAKE_CURRENT_SOURCE_DIR}/test/*)
 list(FILTER models EXCLUDE REGEX "\\.(c|txt)$")
 set(test_work ${CMAKE_CURRENT_BINARY_DIR}/test-work)
 file(MAKE_DIRECTORY ${test_work})
+if(KC_SANITIZE)
+  # Memory reachable only from globals counts as a leak too, so a table
+  # that is never freed is reported (on Linux; LSan is unsupported on macOS).
+  # LSan's statistics of used suppressions would end up in kc's stderr.
+  set(test_env "LSAN_OPTIONS=use_globals=0:print_suppressions=0:suppressions=${CMAKE_CURRENT_SOURCE_DIR}/test/lsan-suppressions.txt")
+endif()
 foreach(model IN LISTS models)
   get_filename_component(name ${model} NAME)
   foreach(mode 1 2 3 4 5)
     add_test(NAME ${name}.m${mode}
       COMMAND runner $<TARGET_FILE:kc> ${model} ${mode} ${CMAKE_CURRENT_SOURCE_DIR}/test/expected
       WORKING_DIRECTORY ${test_work})
-    set_tests_properties(${name}.m${mode} PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 120)
-    if(KC_SANITIZE)
-      # Memory reachable only from globals counts as a leak too, so a table
-      # that is never freed is reported (on Linux; LSan is unsupported on macOS).
-      # LSan's statistics of used suppressions would end up in kc's stderr.
-      set_tests_properties(${name}.m${mode} PROPERTIES ENVIRONMENT
-        "LSAN_OPTIONS=use_globals=0:print_suppressions=0:suppressions=${CMAKE_CURRENT_SOURCE_DIR}/test/lsan-suppressions.txt")
-    endif()
+    set_tests_properties(${name}.m${mode} PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 120
+      ENVIRONMENT "${test_env}")
   endforeach()
 endforeach()
 
