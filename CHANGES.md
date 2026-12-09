@@ -71,6 +71,8 @@ current C compilers, and an automated test suite has been added.
   construction, evaluation, substitution, derivatives of every operator
   and function, the reduction rules and printing in all three
   languages.
+* A new test model (`large`) exceeds every limit of the old fixed-size
+  tables.
 
 ### Changed results
 
@@ -115,6 +117,12 @@ current C compilers, and an automated test suite has been added.
 
 ### Bug fixes
 
+* Models larger than the fixed table sizes (150 reactions, 250 species
+  and constants, 50 constraints or differential equations, 25
+  parameters, print entries or string constants, 10 constants per
+  species) were silently truncated, and could crash kc. The tables now
+  grow as needed, so models are limited only by memory. Table lookups
+  of unknown reactions no longer read past the end of the table.
 * kc crashed with a segfault or "double free or corruption" on many
   models with glibc 2.43, because new expression tree nodes were not
   initialized.

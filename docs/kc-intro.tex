@@ -205,23 +205,13 @@ Not that the brackets don't mean a optional part. They show that it is a concent
 specie has the form already discussed. 
 
 \section{Limits}
-The program can not handle infinite large models. But the size of the 
-model can be rather large. The table below shows various limits of the
-current version.
+The tables of the program grow as needed, so there is no fixed limit on
+the number of reactions, species, constants, constraints, differential
+equations, parameters or print entries. A model is limited only by the
+memory of the computer and by the time it takes to process it.
 
-\vspace{.2cm}
-\begin{tabular}{|l|r|}
-\hline 
- Description           &  Limit  \\ \hline \hline 
- Reactions/equations   &    250  \\ \hline
- Species + paramters   &   200   \\ \hline
- Constraints           &    50   \\ 
-\hline 
-\end{tabular}
-\vspace{.2cm}
-
-These values can easily be changed; they are found as macros in the
-file {\tt tableman.h}.
+Names of species, constants and variables can be at most 24 characters
+long.
 
 \section{Examples}
 In this section I will give some examples of input to the program.  
