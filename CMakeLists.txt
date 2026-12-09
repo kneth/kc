@@ -89,8 +89,9 @@ foreach(model IN LISTS models)
     if(KC_SANITIZE)
       # Memory reachable only from globals counts as a leak too, so a table
       # that is never freed is reported (on Linux; LSan is unsupported on macOS).
+      # LSan's statistics of used suppressions would end up in kc's stderr.
       set_tests_properties(${name}.m${mode} PROPERTIES ENVIRONMENT
-        LSAN_OPTIONS=use_globals=0:suppressions=${CMAKE_CURRENT_SOURCE_DIR}/test/lsan-suppressions.txt)
+        LSAN_OPTIONS=use_globals=0:print_suppressions=0:suppressions=${CMAKE_CURRENT_SOURCE_DIR}/test/lsan-suppressions.txt)
     endif()
   endforeach()
 endforeach()
