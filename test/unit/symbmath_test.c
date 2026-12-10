@@ -20,13 +20,20 @@ static double at(expr_t t, double v) {
   return expr_eval(expr_subst_var(t, "x", v));
 }
 
-/* t as expr_print writes it in mode (1 Fortran, 2 Pascal, 3 C), starting
-   in column start. */
-static const char *printed_at(expr_t t, int mode, int start) {
-  static char buf[1024];
+static char buf[1024];
+
+/* Writes t into buf as expr_print writes it in mode (1 Fortran, 2 Pascal,
+   3 C), starting in column start, and returns its count of line breaks. */
+static int print_count(expr_t t, int mode, int start) {
   FILE *f = fmemopen(buf, sizeof buf, "w");
-  expr_print(t, mode, start, f);
+  int breaks = expr_print(t, mode, start, f);
   fclose(f);
+  return breaks;
+}
+
+/* t as expr_print writes it, as for print_count. */
+static const char *printed_at(expr_t t, int mode, int start) {
+  print_count(t, mode, start);
   return buf;
 }
 
@@ -233,7 +240,8 @@ TEST(function_names) {
 }
 
 /* A long Fortran expression goes on continuation lines marked "     &".
-   No line passes column 72, counting the caller's prefix on the first. */
+   No line passes column 72, counting the caller's prefix on the first.
+   expr_print returns the number of continuation lines. */
 TEST(fortran_line_break) {
   enum { terms = 8, start = 18 }; /* start: "      gvar(1,1) = " */
   expr_t t = expr_var("x");
@@ -249,7 +257,8 @@ TEST(fortran_line_break) {
   char joined[1024];
   size_t n = 0;
   int col = start, breaks = 0;
-  for (const char *p = printed_at(t, 1, start); *p; p++) {
+  int counted = print_count(t, 1, start);
+  for (const char *p = buf; *p; p++) {
     if (strncmp(p, "\n     &", 7) == 0) {
       breaks++;
       p += 6;
@@ -262,7 +271,9 @@ TEST(fortran_line_break) {
   }
   joined[n] = '\0';
   CHECK(breaks >= 2);
+  CHECK_INT(counted, breaks);
   CHECK_STR(joined, want);
+  CHECK_INT(print_count(expr_var("x"), 1, start), 0);
   expr_free_all();
 }
 
