@@ -24,7 +24,7 @@
 
 #define LineWidth 72 /* Fortran ignores columns past 72 */
 
-static int expr_error, col;
+static int expr_error, col, breaks;
 
 /****************************************************************************
   Node arena. Nodes are never freed one by one: trees share subtrees, and
@@ -265,6 +265,7 @@ static void put(FILE *out, int mode, const char *s) {
       fputs("\n", out);
       col=0;
     } /* if */
+    breaks++;
   } /* if */
   fputs(s, out);
   col+=n;
@@ -728,9 +729,12 @@ static void expr_print_xtra(expr_t t, int mode, FILE *output) {
 
 
 /* start is the column the expression starts in: the number of characters
-   the caller has already written on the line. */
-void expr_print(expr_t t, int mode, int start, FILE *output) {
+   the caller has already written on the line. Returns the number of line
+   breaks written; in Fortran (mode 1) each one starts a continuation line. */
+int expr_print(expr_t t, int mode, int start, FILE *output) {
 
   col=start;
+  breaks=0;
   expr_print_xtra(t, mode, output);
+  return breaks;
 } /* expr_print */
