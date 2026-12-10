@@ -97,6 +97,11 @@ current C compilers, and an automated test suite has been added.
 * The initial values may be left out of a model; they default to 0.
 * An equilibrium's `K = ...` ends with `;` like the other rate
   constants.
+* Mode 4 warns on stderr when a Fortran statement needs more than the
+  19 continuation lines that Fortran 77 allows, and names the
+  statement. The statement is still written: gfortran accepts it by
+  default, stricter compilers may not. `large.des` has three such
+  statements.
 
 * Mode 1 uses the intended default precision (`epsa` = 1.0e-18) when
   the model sets none. Before, the precision was 0: eight models

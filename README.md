@@ -160,7 +160,9 @@ kc -m3 < test/lorenz.des        # writes model.c and model.h
 ```
 
 There is no fixed limit on the size of a model: kc's tables grow as
-needed. Names can be at most 24 characters long.
+needed. Names can be at most 24 characters long. Large models can give
+mode 4 Fortran statements longer than the 19 continuation lines that
+Fortran 77 allows; kc warns about each one.
 
 `kci` does the whole round trip for mode 3: it generates the model, compiles
 it with kksolver and runs the simulation. The results are written to
