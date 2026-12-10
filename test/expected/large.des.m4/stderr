@@ -1,0 +1,3 @@
+WARNING: Fortran statement fvar(1) needs 35 continuation lines; Fortran 77 allows 19.
+WARNING: Fortran statement fvar(2) needs 34 continuation lines; Fortran 77 allows 19.
+WARNING: Fortran statement fvar(3) needs 34 continuation lines; Fortran 77 allows 19.

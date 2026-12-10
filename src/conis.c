@@ -14,6 +14,7 @@
   Last updated: 11 May 1995 by KN
 *****************************************************************************/
 
+#include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -24,6 +25,25 @@
 #include "tableman.h"
 #include "codegen.h"
 #include "misc.h"
+
+#define MaxContinuations 19 /* Fortran 77's limit per statement */
+
+/* Writes the Fortran statement "lhs = t", with lhs given as for printf,
+   and warns if it needs more continuation lines than Fortran 77 allows. */
+static void statement(FILE *fcode, expr_t t, const char *lhs_format, ...) {
+  char lhs[64];
+  va_list args;
+  int breaks;
+
+  va_start(args, lhs_format);
+  vsnprintf(lhs, sizeof lhs, lhs_format, args);
+  va_end(args);
+  breaks=expr_print(t, 1, fprintf(fcode, "      %s = ", lhs), fcode);
+  fprintf(fcode, "\n");
+  if (breaks>MaxContinuations)
+    fprintf(stderr, "WARNING: Fortran statement %s needs %d continuation "
+            "lines; Fortran 77 allows %d.\n", lhs, breaks, MaxContinuations);
+} /* statement */
 
 void ConIS(FILE *fcode) {
 
@@ -120,27 +140,20 @@ void ConIS(FILE *fcode) {
     GetSpecNo(i, name, &charge);
     RenameSpec(rename, name, charge);
     constraint=IsSpecInConstraint(name, charge);
-    if (constraint>0) {
-      expr_print(con[constraint-1], 1,
-                 fprintf(fcode, "      %s = ", rename), fcode);
-      fprintf(fcode, "\n");
-    } /* if */
+    if (constraint>0)
+      statement(fcode, con[constraint-1], "%s", rename);
   } /* for i */
   fprintf(fcode, "\n");
   
   for(i=1; i<=NumbOfDynVars; i++) {
-    expr_print(v[i-1], 1,
-               fprintf(fcode, "      fvar(%d) = ", i), fcode);
-    fprintf(fcode, "\n");
+    statement(fcode, v[i-1], "fvar(%d)", i);
   } /* for i */
   fprintf(fcode, "\n");
   
   for(i=1; i<=NumbOfDynVars; i++) {
     for(j=1; j<=NumbOfDynVars; j++) {
       (void) expr_eval(jacobi[i-1][j-1]);
-      expr_print(jacobi[i-1][j-1], 1,
-                 fprintf(fcode, "      gvar(%d,%d) = ", i, j), fcode);
-      fprintf(fcode, "\n");
+      statement(fcode, jacobi[i-1][j-1], "gvar(%d,%d)", i, j);
     } /* for j */
     fprintf(fcode, "\n");
   } /* for i */
@@ -151,9 +164,7 @@ void ConIS(FILE *fcode) {
     RenameSpec(rename, name, charge);
   for(j=0; j<NumbOfDynVars; j++) {
     tmp=expr_derive(v[j], rename);
-    expr_print(tmp, 1,
-               fprintf(fcode, "      gvar(%d,%d) = ", j+1,NumbOfDynVars+1), fcode);
-    fprintf(fcode, "\n");
+    statement(fcode, tmp, "gvar(%d,%d)", j+1, NumbOfDynVars+1);
   } /* for j */
   fprintf(fcode, "\n\n");
   
@@ -164,9 +175,7 @@ void ConIS(FILE *fcode) {
     strcpy(rename, name);
   for(j=0; j<NumbOfDynVars; j++) {
     tmp=expr_derive(v[j], rename);
-    expr_print(tmp, 1,
-               fprintf(fcode, "      gvar(%d,%d) = ", j+1, NumbOfDynVars+1), fcode);
-    fprintf(fcode, "\n");
+    statement(fcode, tmp, "gvar(%d,%d)", j+1, NumbOfDynVars+1);
   } /* for j */
   fprintf(fcode, "\n");
   GetParamNo(2, name, &charge, &form);
@@ -176,9 +185,7 @@ void ConIS(FILE *fcode) {
     strcpy(rename, name);
   for(j=0; j<NumbOfDynVars; j++) {
     tmp=expr_derive(v[j], rename);
-    expr_print(tmp, 1,
-               fprintf(fcode, "      gvar(%d,%d) = ", j+1, NumbOfDynVars+2), fcode);
-    fprintf(fcode, "\n");
+    statement(fcode, tmp, "gvar(%d,%d)", j+1, NumbOfDynVars+2);
   } /* for i */
   fprintf(fcode, "\n\n");
   fprintf(fcode, "      return\n");
